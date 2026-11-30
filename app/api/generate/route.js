@@ -1,5 +1,3 @@
-export const maxDuration = 60;
-
 import { NextResponse } from 'next/server';
 
 export async function POST(request) {
@@ -23,147 +21,128 @@ export async function POST(request) {
     const membersList = members
       .map((m) =>
         isEn
-          ? `${m.name} (${m.gender === 'female' ? 'Female / Girl' : 'Male / Boy'}, age ${m.age})`
-          : `${m.name} (${m.gender === 'female' ? 'נקבה / בת' : 'זכר / בן'}, גיל ${m.age})`
+          ? `${m.name} (${m.gender === 'female' ? 'Female/Girl' : 'Male/Boy'}, age ${m.age})`
+          : `${m.name} (${m.gender === 'female' ? 'נקבה/בת' : 'זכר/בן'}, גיל ${m.age})`
       )
       .join(', ');
 
     const prompt = isEn
       ? `
-You are an expert educational and family content creator specializing in Hanukkah activities in clear, engaging, natural English (suitable for EFL/ESL learners as well as native speakers).
-Family Details:
-- Family Name: ${familyName || 'Our Family'}
-- Household Members: ${membersList}
-- Requested Style: ${style === 'funny' ? 'Lighthearted, funny, and family-friendly' : 'Adventure, mystery, and family-friendly suspense'}
-- Activity Type: ${
+Create a personalized Hanukkah activity booklet in clear, engaging English.
+Family: ${familyName || 'Our Family'}
+Members: ${membersList}
+Style: ${style === 'funny' ? 'Lighthearted and funny' : 'Adventure and mystery'}
+Type: ${
           activityType === 'escape_room'
-            ? 'Create a home Escape Room ONLY (4-5 stations + final puzzle). Leave the worksheets array empty [].'
+            ? 'Home Escape Room ONLY (4 stations + final puzzle). Set worksheets to [].'
             : activityType === 'worksheets'
-            ? 'Create personalized Worksheets ONLY (one tailored worksheet/task per participant). Leave stations empty [] and final_puzzle as null.'
-            : 'Create BOTH a home Escape Room (4 stations + final puzzle) AND a personalized worksheet/task for each household member.'
+            ? 'Personalized Worksheets ONLY (1 per member). Set stations to [] and final_puzzle to null.'
+            : 'BOTH a 4-station Escape Room + final puzzle AND 1 personal worksheet per member.'
         }
 
-CRITICAL RULES (MUST FOLLOW STRICTLY):
-1. ACCURATE GENDER PRONOUNS: Always use the exact pronouns specified for each participant (he/him for Male, she/her for Female). Never guess gender from the name.
-2. ZERO-PREP POLICY (NO ADVANCE SETUP):
-   - NEVER create tasks that require parents to hide notes, paper cutouts, or objects around the house beforehand.
-   - NEVER require cutting, gluing, or preparing props in advance.
-   - Every puzzle MUST be 100% ready to play immediately upon printing (or reading from screen): riddles, word puzzles, ciphers, trivia, drawing directly on the worksheet, or quick household tasks using everyday items that naturally exist in every home (e.g., "Count how many spoons are in the kitchen drawer", "Find 3 blue items in the living room").
-   - NEVER include parent/host instructions inside the player's puzzle text.
-3. AGE ADAPTATION:
-   - Ages 3-6 (Preschool): Counting everyday items in the room, finding colors/shapes, or drawing prompts directly on the page.
-   - Ages 7-12 (Elementary): Simple word scrambles, rhyming riddles, basic ciphers (reversed words), Hanukkah trivia, fill-in-the-blank stories.
-   - Ages 13+ (Teens & Adults): Logic puzzles, anagrams, multi-step clues, and connecting information gathered by younger members.
-4. Make sure every puzzle is 100% solvable and its exact answer matches host_key.
+STRICT RULES:
+1. GENDER: Strictly use he/him for Male and she/her for Female as listed above.
+2. ZERO-PREP: Never require parents to hide notes, cut paper, or prepare anything in advance. All tasks must be 100% playable immediately upon printing (riddles, word scrambles, ciphers, trivia, drawing on the page, or counting everyday items already in a home).
+3. AGE FIT: Ages 3-6 (counting/colors/drawing), Ages 7-12 (word scrambles/riddles/trivia), Ages 13+ (logic/anagrams/codes).
 
-Return ONLY valid JSON following this exact structure (all text values MUST be in English):
+Return ONLY valid JSON:
 {
-  "title": "Festive title including the family name",
-  "subtitle": "Short inviting subtitle",
-  "intro_story": "Short opening story (4-6 sentences) featuring all household members and setting up the Hanukkah mystery or mission",
+  "title": "Festive title with family name",
+  "subtitle": "Short subtitle",
+  "intro_story": "Short 4-sentence opening story mentioning all members",
   "stations": [
     {
       "number": 1,
-      "title": "Station Name",
-      "lead_member": "Name of the family member leading this station",
-      "age_note": "Age group fit",
-      "story_context": "Short sentence connecting to the plot",
-      "puzzle": "Full, clear zero-prep puzzle or task text ready for printing",
-      "hint": "Emergency hint in case they get stuck"
+      "title": "Station title",
+      "lead_member": "Member name",
+      "age_note": "Age fit",
+      "story_context": "1-sentence plot link",
+      "puzzle": "Clear zero-prep puzzle text",
+      "hint": "Short hint"
     }
   ],
   "final_puzzle": {
     "title": "The Final Lock",
-    "instructions": "Clear explanation of how to combine the answers from the stations to get the final code or secret word",
-    "victory_message": "Short congratulatory message upon completing the game"
+    "instructions": "How to combine station answers into the final code",
+    "victory_message": "Short victory message"
   },
   "worksheets": [
     {
-      "for_member": "Participant name",
+      "for_member": "Member name",
       "age": 8,
       "title": "Worksheet title",
-      "activity_type": "Activity type (e.g., Word Scramble / Drawing Task / Family Trivia)",
+      "activity_type": "Activity type",
       "instructions": "Clear instructions",
-      "content_lines": ["Line 1 / Question 1", "Line 2 / Question 2", "Line 3 / Question 3"]
+      "content_lines": ["Task/Question 1", "Task/Question 2", "Task/Question 3"]
     }
   ],
   "host_key": {
     "station_answers": [
-      { "station_number": 1, "answer": "Exact answer", "explanation": "Brief explanation" }
+      { "station_number": 1, "answer": "Exact answer", "explanation": "Short explanation" }
     ],
-    "final_code": "The final code",
+    "final_code": "Final code",
     "worksheet_answers": [
-      { "for_member": "Participant name", "answer": "Worksheet answers" }
+      { "for_member": "Member name", "answer": "Answers" }
     ]
   }
 }
 `
       : `
-אתה יוצר תוכן חינוכי ומשפחתי מומחה לחג החנוכה בעברית תקנית, קולחת ומהנה.
-פרטי המשפחה:
-- שם המשפחה: ${familyName || 'המשפחה שלנו'}
-- בני הבית: ${membersList}
-- סגנון מבוקש: ${style === 'funny' ? 'קליל, מצחיק ומשפחתי' : 'הרפתקה, מסתורין ומתח ידידותי למשפחה'}
-- סוג הפעילות: ${
+צור חוברת פעילות משפחתית לחנוכה בעברית תקנית, קולחת ומהנה.
+שם המשפחה: ${familyName || 'המשפחה שלנו'}
+בני הבית: ${membersList}
+סגנון: ${style === 'funny' ? 'קליל ומצחיק' : 'הרפתקה ומסתורין'}
+סוג הפעילות: ${
           activityType === 'escape_room'
-            ? 'צור חדר בריחה ביתי בלבד (4-5 תחנות + חידה סופית). השאר את המערך worksheets ריק [].'
+            ? 'חדר בריחה ביתי בלבד (4 תחנות + חידה סופית). השאר worksheets ריק [].'
             : activityType === 'worksheets'
-            ? 'צור דפי עבודה אישיים בלבד (דף/משימה אחת מותאמת לכל משתתף). השאר את המערך stations ריק [] ואת final_puzzle כ-null.'
-            : 'צור גם חדר בריחה ביתי (4 תחנות + חידה סופית) וגם דף עבודה/משימה אישית לכל אחד מבני הבית.'
+            ? 'דפי עבודה אישיים בלבד (דף אחד לכל משתתף). השאר stations ריק [] ו-final_puzzle כ-null.'
+            : 'גם חדר בריחה (4 תחנות + חידה סופית) וגם דף עבודה אישי אחד לכל משתתף.'
         }
 
-כללי ברזל מחייבים (אין לחרוג מהם!):
-1. הקפדה מוחלטת על מגדר (זכר/נקבה): פנה לכל משתתף ומשתתפת בלשון המדויקת (זכר או נקבה) שצוינה ליד שמם! אל תנחש מגדר לפי השם.
-2. אפס הכנה מראש (Zero-Prep):
-   - אסור בתכלית האיסור ליצור משימות שמצריכות הכנה מוקדמת מצד ההורים!
-   - אין להחביא פתקים, סופגניות נייר, חפצים או רמזים מראש ברחבי הבית.
-   - אין לבקש לגזור, להדביק או להכין אביזרים מראש.
-   - כל תחנה ומשימה חייבות להיות מוכנות למשחק מיידי ברגע שמדפיסים את החוברת (או קוראים מהמסך): חידות היגיון, צפנים, גימטריה, טריוויה, משחקי מילים, ציור על הדף עצמו, או משימות קלילות עם חפצים יומיומיים שכבר קיימים באופן טבעי בכל בית (כמו: "מצאו 3 חפצים כחולים בסלון", "ספרו כמה חלונות יש בחדר", "הביאו נעל אחת של [שם]").
-   - לעולם אל תכתוב הוראות להורים בתוך טקסט החידה של השחקנים.
-3. התאמת גילאים:
-   - גילאי 3-6 (גן): ספירת חפצים קיימים בחדר, זיהוי צבעים/צורות, או הנחיית ציור ברורה על הדף.
-   - גילאי 7-12 (יסודי): צפנים פשוטים (אותיות הפוכות או גימטריה קלה), חידות חרוזים, טריוויה על חנוכה, השלמת מילים.
-   - גילאי 13+ (נוער ומבוגרים): חידות היגיון, גימטריה מתקדמת, רמזים מתוחכמים וחיבור חלקי המידע.
-4. ודא שכל חידה פתירה ב-100% ושהפתרון שלה תואם במדויק את מה שמופיע בדף הפתרונות (host_key).
+כללי ברזל:
+1. מגדר מדויק: פנה לכל משתתף/ת בדיוק בלשון זכר או נקבה שצוינה ליד שמו!
+2. אפס הכנה מראש (Zero-Prep): אסור לדרוש מהורים להחביא פתקים, לגזור או להכין אביזרים מראש. כל המשימות חייבות להיות מוכנות למשחק מיידי עם ההדפסה (חידות, צפנים, גימטריה, טריוויה, ציור על הדף, או ספירת חפצים קיימים בבית).
+3. התאמת גיל: גילאי 3-6 (ספירה/צבעים/ציור), גילאי 7-12 (צפנים קלים/חרוזים/טריוויה), גילאי 13+ (היגיון/גימטריה/קודים).
 
-החזר תשובה בפורמט JSON תקין בלבד לפי המבנה המדויק הבא:
+החזר JSON תקין בלבד במבנה הבא:
 {
-  "title": "כותרת חגיגית הכוללת את שם המשפחה",
-  "subtitle": "משפט משנה קצר ומזמין",
-  "intro_story": "סיפור פתיחה קצר (4-6 משפטים) שבו מופיעים כל בני הבית ומתוארת התעלומה או המשימה של חנוכה",
+  "title": "כותרת חגיגית עם שם המשפחה",
+  "subtitle": "משפט משנה קצר",
+  "intro_story": "סיפור פתיחה קצר (4 משפטים) עם כל בני הבית",
   "stations": [
     {
       "number": 1,
       "title": "שם התחנה",
-      "lead_member": "שם בן/בת הבית שמובילים את התחנה",
+      "lead_member": "שם המוביל/ה",
       "age_note": "התאמה לגיל",
-      "story_context": "משפט קישור קצר לעלילה",
-      "puzzle": "טקסט החידה או המשימה המלאה (ללא צורך בהכנה מראש)",
-      "hint": "רמז חירום למקרה שנתקעים"
+      "story_context": "משפט קישור לעלילה",
+      "puzzle": "טקסט החידה (ללא צורך בהכנה מראש)",
+      "hint": "רמז קצר"
     }
   ],
   "final_puzzle": {
     "title": "המנעול הסופי",
-    "instructions": "הסבר ברור איך מחברים את התשובות מהתחנות כדי לקבל את הקוד או המילה הסודית",
-    "victory_message": "ברכת ניצחון קצרה לסיום המשחק"
+    "instructions": "איך מחברים את התשובות לקוד הסופי",
+    "victory_message": "ברכת ניצחון קצרה"
   },
   "worksheets": [
     {
       "for_member": "שם המשתתף",
       "age": 8,
       "title": "כותרת דף העבודה",
-      "activity_type": "סוג הפעילות (למשל: חידת צופן / משימת ציור / טריוויה משפחתית)",
-      "instructions": "הוראות ביצוע ברורות",
-      "content_lines": ["שורה 1 / שאלה 1", "שורה 2 / שאלה 2", "שורה 3 / שאלה 3"]
+      "activity_type": "סוג הפעילות",
+      "instructions": "הוראות ביצוע",
+      "content_lines": ["שאלה/משימה 1", "שאלה/משימה 2", "שאלה/משימה 3"]
     }
   ],
   "host_key": {
     "station_answers": [
-      { "station_number": 1, "answer": "התשובה המדויקת", "explanation": "הסבר קצר" }
+      { "station_number": 1, "answer": "התשובה", "explanation": "הסבר קצר" }
     ],
     "final_code": "הקוד הסופי",
     "worksheet_answers": [
-      { "for_member": "שם המשתתף", "answer": "פתרונות דף העבודה" }
+      { "for_member": "שם המשתתף", "answer": "פתרונות" }
     ]
   }
 }
@@ -179,6 +158,9 @@ Return ONLY valid JSON following this exact structure (all text values MUST be i
           generationConfig: {
             responseMimeType: 'application/json',
             temperature: 0.7,
+            thinkingConfig: {
+              thinkingBudget: 0,
+            },
           },
         }),
       }
@@ -188,15 +170,16 @@ Return ONLY valid JSON following this exact structure (all text values MUST be i
 
     if (!response.ok) {
       console.error('Gemini API Error:', data);
-      return NextResponse.json({ error: 'שגיאה ביצירת התוכן, נסו שוב בעוד רגע' }, { status: 500 });
+      return NextResponse.json({ error: 'שגיאה מול שרת ה-AI, נסו שוב בעוד רגע' }, { status: 500 });
     }
 
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    const parsedContent = JSON.parse(rawText);
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cleanedText = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+    const parsedContent = JSON.parse(cleanedText);
 
     return NextResponse.json(parsedContent);
   } catch (error) {
     console.error('Server Error:', error);
-    return NextResponse.json({ error: 'אירעה שגיאה בלתי צפויה' }, { status: 500 });
+    return NextResponse.json({ error: 'אירעה שגיאה בעיבוד החוברת, נסו ללחוץ שוב' }, { status: 500 });
   }
 }
