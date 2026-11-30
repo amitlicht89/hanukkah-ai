@@ -2,10 +2,13 @@ import { NextResponse } from 'next/server';
 
 export async function POST(request) {
   try {
-    const { familyName, members, activityType, style } = await request.json();
+    const { familyName, members, activityType, style, language = 'he' } = await request.json();
 
     if (!members || members.length === 0) {
-      return NextResponse.json({ error: 'יש להזין לפחות משתתף אחד' }, { status: 400 });
+      return NextResponse.json(
+        { error: language === 'en' ? 'Please enter at least one participant' : 'יש להזין לפחות משתתף אחד' },
+        { status: 400 }
+      );
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
@@ -13,23 +16,89 @@ export async function POST(request) {
       return NextResponse.json({ error: 'חסר מפתח API בשרת' }, { status: 500 });
     }
 
+    const isEn = language === 'en';
+
     const membersList = members
-      .map((m) => `${m.name} (גיל ${m.age})`)
+      .map((m) => (isEn ? `${m.name} (age ${m.age})` : `${m.name} (גיל ${m.age})`))
       .join(', ');
 
-    const activityInstructions = {
-      escape_room: 'צור חדר בריחה ביתי בלבד (4-5 תחנות + חידה סופית). השאר את המערך worksheets ריק [].',
-      worksheets: 'צור דפי עבודה אישיים בלבד (דף/משימה אחת מותאמת לכל משתתף). השאר את המערך stations ריק [] ואת final_puzzle כ-null.',
-      both: 'צור גם חדר בריחה ביתי (4 תחנות + חידה סופית) וגם דף עבודה/משימה אישית לכל אחד מבני הבית.',
-    };
+    const prompt = isEn
+      ? `
+You are an expert educational and family content creator specializing in Hanukkah activities in clear, engaging, natural English (suitable for EFL/ESL learners as well as native speakers).
+Family Details:
+- Family Name: ${familyName || 'Our Family'}
+- Household Members: ${membersList}
+- Requested Style: ${style === 'funny' ? 'Lighthearted, funny, and family-friendly' : 'Adventure, mystery, and family-friendly suspense'}
+- Activity Type: ${
+          activityType === 'escape_room'
+            ? 'Create a home Escape Room ONLY (4-5 stations + final puzzle). Leave the worksheets array empty [].'
+            : activityType === 'worksheets'
+            ? 'Create personalized Worksheets ONLY (one tailored worksheet/task per participant). Leave stations empty [] and final_puzzle as null.'
+            : 'Create BOTH a home Escape Room (4 stations + final puzzle) AND a personalized worksheet/task for each household member.'
+        }
 
-    const prompt = `
+Critical Age-Adaptation Guidelines:
+1. Weave ALL household members' names into the story, puzzles, and worksheets.
+2. Ages 3-6 (Preschool): Indoor scavenger hunt tasks, counting up to 10, color/shape recognition, or clear drawing prompts.
+3. Ages 7-12 (Elementary): Simple word scrambles, rhyming riddles, basic ciphers (like reversed words), Hanukkah trivia, fill-in-the-blank stories.
+4. Ages 13+ (Teens & Adults): Logic puzzles, anagrams, multi-step clues, and connecting information gathered by younger members.
+5. Make sure every puzzle is 100% solvable and its exact answer matches what appears in host_key.
+
+Return ONLY valid JSON following this exact structure (all text values MUST be in English):
+{
+  "title": "Festive title including the family name",
+  "subtitle": "Short inviting subtitle",
+  "intro_story": "Short opening story (4-6 sentences) featuring all household members and setting up the Hanukkah mystery or mission",
+  "stations": [
+    {
+      "number": 1,
+      "title": "Station Name",
+      "lead_member": "Name of the family member leading this station",
+      "age_note": "Age group fit",
+      "story_context": "Short sentence connecting to the plot",
+      "puzzle": "Full, clear puzzle or task text ready for printing",
+      "hint": "Emergency hint in case they get stuck"
+    }
+  ],
+  "final_puzzle": {
+    "title": "The Final Lock",
+    "instructions": "Clear explanation of how to combine the answers from the stations to get the final code or secret word",
+    "victory_message": "Short congratulatory message upon completing the game"
+  },
+  "worksheets": [
+    {
+      "for_member": "Participant name",
+      "age": 8,
+      "title": "Worksheet title",
+      "activity_type": "Activity type (e.g., Word Scramble / Drawing Task / Family Trivia)",
+      "instructions": "Clear instructions",
+      "content_lines": ["Line 1 / Question 1", "Line 2 / Question 2", "Line 3 / Question 3"]
+    }
+  ],
+  "host_key": {
+    "station_answers": [
+      { "station_number": 1, "answer": "Exact answer", "explanation": "Brief explanation" }
+    ],
+    "final_code": "The final code",
+    "worksheet_answers": [
+      { "for_member": "Participant name", "answer": "Worksheet answers" }
+    ]
+  }
+}
+`
+      : `
 אתה יוצר תוכן חינוכי ומשפחתי מומחה לחג החנוכה בעברית תקנית, קולחת ומהנה.
 פרטי המשפחה:
 - שם המשפחה: ${familyName || 'המשפחה שלנו'}
 - בני הבית: ${membersList}
 - סגנון מבוקש: ${style === 'funny' ? 'קליל, מצחיק ומשפחתי' : 'הרפתקה, מסתורין ומתח ידידותי למשפחה'}
-- סוג הפעילות: ${activityInstructions[activityType] || activityInstructions.both}
+- סוג הפעילות: ${
+          activityType === 'escape_room'
+            ? 'צור חדר בריחה ביתי בלבד (4-5 תחנות + חידה סופית). השאר את המערך worksheets ריק [].'
+            : activityType === 'worksheets'
+            ? 'צור דפי עבודה אישיים בלבד (דף/משימה אחת מותאמת לכל משתתף). השאר את המערך stations ריק [] ואת final_puzzle כ-null.'
+            : 'צור גם חדר בריחה ביתי (4 תחנות + חידה סופית) וגם דף עבודה/משימה אישית לכל אחד מבני הבית.'
+        }
 
 הנחיות קריטיות להתאמת גילאים:
 1. שזור את שמות כל בני הבית בעלילה, בחידות ובדפי העבודה.
