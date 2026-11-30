@@ -201,14 +201,14 @@ export default function Home() {
 
   return (
     <main className="relative min-h-screen bg-[#070b1e] text-white overflow-x-hidden flex flex-col justify-between">
-      {/* --- שכבות רקע קבועות עשירות לכל העמוד (מוסתרות בהדפסה) --- */}
+{/* --- שכבות רקע קבועות עשירות לכל העמוד (מוסתרות בהדפסה) --- */}
       <div className="no-print fixed inset-0 pointer-events-none z-0">
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-45"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-85 brightness-110 contrast-105"
           style={{ backgroundImage: "url('/images/maccabees-bg.jpg')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#070b1e]/85 via-[#0b1336]/75 to-[#060919]/95" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.18),transparent_60%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070b1e]/55 via-[#0b1336]/25 to-[#060919]/50" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_40%,rgba(7,11,30,0.45)_100%)]" />
 
         <span className="spark-1 absolute bottom-20 right-[12%] w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fbbf24]" />
         <span className="spark-2 absolute bottom-32 left-[15%] w-2.5 h-2.5 rounded-full bg-yellow-200 shadow-[0_0_12px_#fde047]" />
@@ -221,11 +221,7 @@ export default function Home() {
         <div className="no-print">
           {/* Hero Section חגיגי */}
           <section className="relative pt-10 pb-20 px-4 overflow-hidden">
-            <div
-              className="absolute inset-0 bg-cover bg-center opacity-35"
-              style={{ backgroundImage: "url('/images/hanukkah-hero.jpg')" }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#070b1e]/40 to-[#070b1e]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#070b1e]/60 via-transparent to-transparent" />
 
             <div className="hidden lg:block absolute top-14 right-14 float-slow opacity-90">
               <MaccabeeShieldIllustration />
