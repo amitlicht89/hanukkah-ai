@@ -7,7 +7,7 @@ const BOOKLET_LABELS = {
     introTitle: '📜 סיפור הפתיחה',
     stationsTitle: '🔐 תחנות חדר הבריחה',
     stationWord: 'תחנה',
-    leadMember: 'מוביל/ת התחנה',
+    leadMember: 'בהובלת',
     emergencyHint: 'רמז חירום:',
     finalCodeLine: 'הקוד הסופי שלנו: ______________________',
     worksheetsTitle: '✏️ דפי עבודה ומשימות אישיות',
@@ -22,7 +22,7 @@ const BOOKLET_LABELS = {
     introTitle: '📜 Opening Story',
     stationsTitle: '🔐 Escape Room Stations',
     stationWord: 'Station',
-    leadMember: 'Station Leader',
+    leadMember: 'Led by',
     emergencyHint: 'Emergency Hint:',
     finalCodeLine: 'Our Final Code: ______________________',
     worksheetsTitle: '✏️ Personal Worksheets & Activities',
@@ -123,8 +123,8 @@ function MaccabeeShieldIllustration({ className = '' }) {
 export default function Home() {
   const [familyName, setFamilyName] = useState('');
   const [members, setMembers] = useState([
-    { name: '', age: '' },
-    { name: '', age: '' },
+    { name: '', age: '', gender: 'male' },
+    { name: '', age: '', gender: 'female' },
   ]);
   const [activityType, setActivityType] = useState('both');
   const [style, setStyle] = useState('funny');
@@ -135,7 +135,7 @@ export default function Home() {
 
   const addMember = () => {
     if (members.length < 10) {
-      setMembers([...members, { name: '', age: '' }]);
+      setMembers([...members, { name: '', age: '', gender: 'male' }]);
     }
   };
 
@@ -168,7 +168,11 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           familyName,
-          members: validMembers.map((m) => ({ name: m.name.trim(), age: Number(m.age) })),
+          members: validMembers.map((m) => ({
+            name: m.name.trim(),
+            age: Number(m.age),
+            gender: m.gender,
+          })),
           activityType,
           style,
           language,
@@ -192,16 +196,13 @@ export default function Home() {
     <main className="relative min-h-screen bg-[#070b1e] text-white overflow-x-hidden flex flex-col justify-between">
       {/* --- שכבות רקע קבועות עשירות לכל העמוד (מוסתרות בהדפסה) --- */}
       <div className="no-print fixed inset-0 pointer-events-none z-0">
-        {/* תמונת המכבים המלאה ברקע */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-45"
           style={{ backgroundImage: "url('/images/maccabees-bg.jpg')" }}
         />
-        {/* גרדיאנט כחול-לילה וזהב ליצירת עומק וניגודיות מושלמת */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#070b1e]/85 via-[#0b1336]/75 to-[#060919]/95" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.18),transparent_60%)]" />
 
-        {/* גיצי אור מוזהבים מרחפים ברקע */}
         <span className="spark-1 absolute bottom-20 right-[12%] w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fbbf24]" />
         <span className="spark-2 absolute bottom-32 left-[15%] w-2.5 h-2.5 rounded-full bg-yellow-200 shadow-[0_0_12px_#fde047]" />
         <span className="spark-3 absolute bottom-16 right-[25%] w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" />
@@ -213,14 +214,12 @@ export default function Home() {
         <div className="no-print">
           {/* Hero Section חגיגי */}
           <section className="relative pt-10 pb-20 px-4 overflow-hidden">
-            {/* תמונת החנוכייה העליונה */}
             <div
               className="absolute inset-0 bg-cover bg-center opacity-35"
               style={{ backgroundImage: "url('/images/hanukkah-hero.jpg')" }}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#070b1e]/40 to-[#070b1e]" />
 
-            {/* אלמנטים צפים בצדדים למסכים רחבים */}
             <div className="hidden lg:block absolute top-14 right-14 float-slow opacity-90">
               <MaccabeeShieldIllustration />
             </div>
@@ -234,7 +233,7 @@ export default function Home() {
               <div className="inline-flex items-center gap-2 bg-amber-400/15 backdrop-blur-md border border-amber-300/40 text-amber-200 text-sm font-bold px-4 py-1.5 rounded-full shadow-[0_0_20px_rgba(251,191,36,0.2)]">
                 <span>🛡️ גבורת המכבים ואור החנוכה</span>
                 <span>•</span>
-                <span>מותאם אישית למשפחה שלכם</span>
+                <span>אפס הכנה מראש • מוכן להדפסה</span>
               </div>
 
               <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
@@ -245,12 +244,12 @@ export default function Home() {
               </h1>
 
               <p className="text-lg text-indigo-100/90 max-w-xl mx-auto leading-relaxed">
-                הזינו את שמות וגילאי המשפחה, וקבלו תוך שניות חוברת פעילות וחידות מותאמות לכל גיל – בעברית או באנגלית, מוכנה להדפסה מידית.
+                הזינו את שמות, מגדר וגילאי המשפחה, וקבלו תוך שניות חוברת פעילות וחידות מותאמות לכל גיל – בלי שום הכנה מוקדמת בבית.
               </p>
             </div>
           </section>
 
-          {/* כרטיס הטופס המרכזי בעיצוב Royal Dark & Gold */}
+          {/* כרטיס הטופס המרכזי */}
           <section className="max-w-2xl mx-auto -mt-8 px-4">
             <form
               onSubmit={handleSubmit}
@@ -304,12 +303,12 @@ export default function Home() {
                 />
               </div>
 
-              {/* רשימת בני הבית עם תגיות גיל חיות */}
+              {/* רשימת בני הבית עם בחירת זכר/נקבה ותגיות גיל */}
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-sm font-bold text-amber-200">בני הבית המשתתפים</label>
                   <span className="text-xs text-indigo-200/80">
-                    {language === 'en' ? 'מומלץ לכתוב שמות באנגלית' : 'רמת הקושי מותאמת אוטומטית לגיל'}
+                    {language === 'en' ? 'מומלץ לכתוב שמות באנגלית' : 'בחרו זכר/נקבה לפנייה מדויקת'}
                   </span>
                 </div>
 
@@ -325,13 +324,40 @@ export default function Home() {
                           type="text"
                           placeholder={
                             language === 'en'
-                              ? `Participant ${index + 1} (e.g., Noam)`
+                              ? `Participant ${index + 1} (e.g., Kerem)`
                               : `שם משתתף ${index + 1}`
                           }
                           value={member.name}
                           onChange={(e) => updateMember(index, 'name', e.target.value)}
-                          className="flex-1 min-w-[140px] rounded-xl border border-indigo-400/30 bg-[#0b112e] text-white placeholder-indigo-300/45 px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                          className="flex-1 min-w-[120px] rounded-xl border border-indigo-400/30 bg-[#0b112e] text-white placeholder-indigo-300/45 px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400"
                         />
+
+                        {/* מתג בחירת זכר / נקבה */}
+                        <div className="flex rounded-xl border border-indigo-400/30 bg-[#0b112e] p-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => updateMember(index, 'gender', 'male')}
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                              member.gender === 'male'
+                                ? 'bg-sky-400 text-slate-950 shadow-sm'
+                                : 'text-indigo-200/70 hover:text-white'
+                            }`}
+                          >
+                            זכר
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateMember(index, 'gender', 'female')}
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                              member.gender === 'female'
+                                ? 'bg-pink-400 text-slate-950 shadow-sm'
+                                : 'text-indigo-200/70 hover:text-white'
+                            }`}
+                          >
+                            נקבה
+                          </button>
+                        </div>
+
                         <input
                           type="number"
                           min="1"
@@ -339,8 +365,9 @@ export default function Home() {
                           placeholder="גיל"
                           value={member.age}
                           onChange={(e) => updateMember(index, 'age', e.target.value)}
-                          className="w-20 rounded-xl border border-indigo-400/30 bg-[#0b112e] text-white placeholder-indigo-300/45 px-3 py-2 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400"
+                          className="w-16 rounded-xl border border-indigo-400/30 bg-[#0b112e] text-white placeholder-indigo-300/45 px-2 py-2 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400"
                         />
+
                         {ageBadge && (
                           <span
                             className={`text-xs font-bold px-2.5 py-1.5 rounded-xl border whitespace-nowrap ${ageBadge.classes}`}
@@ -348,6 +375,7 @@ export default function Home() {
                             {ageBadge.label}
                           </span>
                         )}
+
                         {members.length > 1 && (
                           <button
                             type="button"
@@ -392,7 +420,7 @@ export default function Home() {
                       id: 'escape_room',
                       icon: '🔐',
                       title: 'חדר בריחה',
-                      desc: '4-5 תחנות וקוד סופי',
+                      desc: '4-5 תחנות ללא הכנה מראש',
                     },
                     {
                       id: 'worksheets',
@@ -484,16 +512,16 @@ export default function Home() {
               </button>
             </form>
 
-            {/* רצועת אלמנטים ויזואליים מאוירים (מוצגת לפני יצירת החוברת) */}
+            {/* רצועת אלמנטים ויזואליים מאוירים */}
             {!result && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-10 text-center">
                 <div className="bg-[#0f173a]/85 backdrop-blur-md border border-amber-400/30 rounded-2xl p-5 shadow-lg hover:border-amber-400/70 transition">
                   <div className="flex justify-center mb-2">
                     <MaccabeeShieldIllustration className="w-12 h-14 float-slow" />
                   </div>
-                  <h3 className="font-black text-amber-300 text-sm">1. משימת המכבים המשפחתית</h3>
+                  <h3 className="font-black text-amber-300 text-sm">1. מותאם לכל בן משפחה</h3>
                   <p className="text-xs text-indigo-100/80 mt-1">
-                    כל בן משפחה מקבל תפקיד שמתאים בדיוק לגיל שלו – מהקטנים ועד המבוגרים.
+                    פנייה מדויקת בזכר או נקבה ותפקיד שמתאים בדיוק לגיל של כל אחד.
                   </p>
                 </div>
 
@@ -501,9 +529,9 @@ export default function Home() {
                   <div className="flex justify-center mb-2">
                     <DreidelIllustration className="w-12 h-14 spin-dreidel" />
                   </div>
-                  <h3 className="font-black text-amber-300 text-sm">2. חידות, צפנים וסביבונים</h3>
+                  <h3 className="font-black text-amber-300 text-sm">2. אפס הכנה מראש</h3>
                   <p className="text-xs text-indigo-100/80 mt-1">
-                    השמות שלכם שזורים בתוך עלילת חנוכה מקורית בעברית או באנגלית.
+                    בלי להחביא פתקים בבית מראש – מדפיסים ומתחילים לשחק מיד!
                   </p>
                 </div>
 
