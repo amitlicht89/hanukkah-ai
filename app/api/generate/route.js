@@ -19,25 +19,75 @@ const STORY_THEMES = {
   ],
 };
 
+function getSharedIsraeliEflLevel(members) {
+  const readingAges = members.map((m) => m.age).filter((age) => age >= 7);
+  const youngestReader = readingAges.length > 0 ? Math.min(...readingAges) : Math.min(...members.map((m) => m.age));
+
+  if (youngestReader <= 8) {
+    return 'Israeli EFL Pre-Foundation Level (Grades 1-2 / Pre-A1): Use only basic, concrete vocabulary, 4-7 word sentences, and Present Simple.';
+  }
+  if (youngestReader <= 12) {
+    return 'Israeli EFL Foundation Level (Grades 3-6 / A1, Band I vocabulary): Use clear, short sentences, Present Simple / There is-are, and familiar everyday words.';
+  }
+  if (youngestReader <= 15) {
+    return 'Israeli EFL Intermediate Level (Grades 7-9 / A2-B1, Band II vocabulary): Use natural middle-school English with Past/Future tenses and connectors (because, however, while).';
+  }
+  return 'Israeli EFL Proficiency Level (Grades 10-12 & Adults / B1-B2, Band III vocabulary): Use rich, natural, engaging English suitable for Israeli high schoolers and adults.';
+}
+
 function getAgeLevelInstruction(age, isEn) {
+  if (!isEn) {
+    if (age <= 6) {
+      return 'גיל הרך (3-6): משימת ספירת אימוג׳ים. ספק בשדה "emoji_row" שורה של 10-14 אימוג׳ים מעורבבים של חנוכה, ובקש לספור אימוג׳י ספציפי אחד ("target_emoji"). הגדר "solution_type" כ-"emoji_count".';
+    }
+    if (age <= 12) {
+      return 'ילדי יסודי (7-12): סידור אותיות מבולבלות של מושג חנוכה או חידת חרוזים שתשובתה היא מילה בודדת אחת בת 4-8 אותיות ("answer_word"). בקש לגלות את המילה ולספור כמה אותיות יש בה. הגדר "solution_type" כ-"word_length".';
+    }
+    if (age <= 17) {
+      return 'נוער (13-17): פענוח כתב סתרים (אותיות הפוכות) או חידה שנונה שתשובתה היא מילה בודדת אחת בת 4-8 אותיות ("answer_word"). בקש לגלות את המילה ולספור כמה אותיות יש בה. הגדר "solution_type" כ-"word_length".';
+    }
+    return 'מבוגרים (18+): חידת אלימינציה לוגית נקייה ופתירה ב-100% עם 3 משתתפים ו-3 פריטים (למשל: 3 מבני הבית בחרו מילוי שונה לסופגנייה — ריבה, שוקולד או וניל — תן רמזים מדויקים שמובילים חד-משמעית לאדם יחיד שבחר וניל, וקבע את שמו הפרטי בן 3-8 אותיות כ-"answer_word"). בקש לגלות מי זה ולספור כמה אותיות יש בשמו הפרטי. הגדר "solution_type" כ-"word_length".';
+  }
+
+  // התאמה לתכנית הלימודים באנגלית כשפה זרה בישראל (Israeli Ministry of Education EFL Curriculum)
   if (age <= 6) {
-    return isEn
-      ? 'Preschool (ages 3-6): Emoji spotting/counting puzzle. Provide a row of 10-14 mixed Hanukkah emojis in "emoji_row" and ask to count one specific "target_emoji". Set "solution_type" to "emoji_count".'
-      : 'גיל הרך (3-6): משימת ספירת אימוג׳ים. ספק בשדה "emoji_row" שורה של 10-14 אימוג׳ים מעורבבים של חנוכה, ובקש לספור אימוג׳י ספציפי אחד ("target_emoji"). הגדר "solution_type" כ-"emoji_count".';
+    return 'Israeli EFL Pre-Foundation (Preschool, ages 3-6): Ultra-simple 3-5 word sentences using basic words (donut, candle, star, count). Provide a row of 10-14 mixed Hanukkah emojis in "emoji_row" and ask to count one specific "target_emoji". Set "solution_type" to "emoji_count".';
+  }
+  if (age <= 8) {
+    return 'Israeli EFL Pre-Foundation Level (Grades 1-2, ages 7-8, Pre-A1): Very short, simple sentences (4-6 words) and basic concrete words only. Give a simple 3-5 letter scrambled Hanukkah word (e.g., OIL, GOLD, STAR, LIGHT) as "answer_word", ask to unscramble it and count its letters. Set "solution_type" to "word_length".';
   }
   if (age <= 12) {
-    return isEn
-      ? 'Elementary (ages 7-12): Scrambled Hanukkah word OR rhyming Hanukkah riddle whose answer is ONE single word of 4-8 letters ("answer_word"). Ask them to solve the word and count its letters. Set "solution_type" to "word_length".'
-      : 'ילדי יסודי (7-12): סידור אותיות מבולבלות של מושג חנוכה או חידת חרוזים שתשובתה היא מילה בודדת אחת בת 4-8 אותיות ("answer_word"). בקש לגלות את המילה ולספור כמה אותיות יש בה. הגדר "solution_type" כ-"word_length".';
+    return 'Israeli EFL Foundation Level (Grades 3-6, ages 9-12, A1 / Band I vocabulary): Strictly use Band I vocabulary, Present Simple, "There is/are", and short clear sentences (no idioms or complex clauses). Provide a scrambled Hanukkah word or simple rhyming riddle whose answer is ONE Band I word of 4-7 letters ("answer_word"), and ask to count its letters. Set "solution_type" to "word_length".';
+  }
+  if (age <= 15) {
+    return 'Israeli EFL Intermediate Level (Junior High, Grades 7-9, ages 13-15, A2-B1 / Band II vocabulary): Use Band II vocabulary, Past/Future tenses, and logical connectors (because, however, although). Provide a reversed-word cipher or multi-clue riddle whose answer is ONE single word of 4-8 letters ("answer_word"), and ask to count its letters. Set "solution_type" to "word_length".';
   }
   if (age <= 17) {
-    return isEn
-      ? 'Teens (ages 13-17): Reversed-word cipher or clever riddle whose answer is ONE single word of 4-8 letters ("answer_word"). Ask them to solve the word and count its letters. Set "solution_type" to "word_length".'
-      : 'נוער (13-17): פענוח כתב סתרים (אותיות הפוכות) או חידה שנונה שתשובתה היא מילה בודדת אחת בת 4-8 אותיות ("answer_word"). בקש לגלות את המילה ולספור כמה אותיות יש בה. הגדר "solution_type" כ-"word_length".';
+    return 'Israeli EFL Proficiency Level (High School, Grades 10-12, ages 16-17, B1-B2 / Band III vocabulary): Use rich Band III vocabulary, complex sentences, and Bagrut-level reading sophistication. Provide a clever logic or word riddle whose answer is ONE single word of 4-9 letters ("answer_word"), and ask to count its letters. Set "solution_type" to "word_length".';
   }
-  return isEn
-    ? 'Adults (18+): A 100% logically sound 3-person elimination puzzle (e.g., 3 family members each lit a different colored candle or chose a different sufganiya filling — provide exact clues so ONLY ONE unique person satisfies the target condition, and set "answer_word" to that person\'s first name, 3-8 letters). Ask them to solve who it is and count the letters in their first name. Set "solution_type" to "word_length".'
-    : 'מבוגרים (18+): חידת אלימינציה לוגית נקייה ופתירה ב-100% עם 3 משתתפים ו-3 פריטים (למשל: 3 מבני הבית בחרו מילוי שונה לסופגנייה — ריבה, שוקולד או וניל — תן רמזים מדויקים שמובילים חד-משמעית לאדם יחיד שבחר וניל, וקבע את שמו הפרטי בן 3-8 אותיות כ-"answer_word"). בקש לגלות מי זה ולספור כמה אותיות יש בשמו הפרטי. הגדר "solution_type" כ-"word_length".';
+  return 'Adult Israeli EFL Speaker (ages 18+, B1-B2): Natural, witty, clear English without obscure American cultural idioms. Create a 100% logically sound 3-person elimination puzzle (e.g., 3 family members each chose a different sufganiya filling: jam, chocolate, vanilla — give exact clues so ONLY ONE unique person matches vanilla, and set "answer_word" to that person\'s first name, 3-8 letters). Ask them to solve who it is and count the letters in their first name. Set "solution_type" to "word_length".';
+}
+
+function getWorksheetEflInstruction(age, isEn) {
+  if (!isEn) {
+    return `דף עבודה עבור גיל ${age}: שאלות ומשימות חנוכה מותאמות לגיל.`;
+  }
+  if (age <= 6) {
+    return 'Israeli EFL Pre-Foundation (ages 3-6): Ultra-simple 3-5 word instructions (e.g., "Draw 4 yellow candles.", "Circle the dreidel: 🕯️ 🪁 🍩").';
+  }
+  if (age <= 8) {
+    return 'Israeli EFL Pre-Foundation Level (Grades 1-2, ages 7-8): Very simple 4-7 word sentences, basic colors, numbers 1-10, and core Hanukkah words (candle, oil, light, gold, donut).';
+  }
+  if (age <= 12) {
+    return 'Israeli EFL Foundation Level (Grades 3-6, ages 9-12, Band I vocabulary): Present Simple, basic WH-questions, fill-in-the-blank with Band I words, and short, clear sentences.';
+  }
+  if (age <= 15) {
+    return 'Israeli EFL Intermediate Level (Grades 7-9, ages 13-15, Band II vocabulary): Past/Future tenses, Band II vocabulary tasks, word-building, and short reading/logic questions.';
+  }
+  if (age <= 17) {
+    return 'Israeli EFL Proficiency Level (Grades 10-12, ages 16-17, Band III vocabulary): Rich Band III vocabulary, complex grammar structures, and analytical Hanukkah trivia/word puzzles.';
+  }
+  return 'Adult Israeli EFL Speaker (18+, B1-B2): Engaging, witty Hanukkah trivia, wordplay, and logic challenges in natural English.';
 }
 
 function countPureLetters(word) {
@@ -54,7 +104,6 @@ function countEmojiOccurrences(row, target) {
 }
 
 async function generateWithBestModel(prompt, apiKey) {
-  // ניסיון ראשון עם המודל המתקדם ביותר (Pro), וגיבוי אוטומטי ל-Flash אם הגענו למכסה החינמית
   const models = [
     { name: 'gemini-2.5-pro', thinkingBudget: 2048 },
     { name: 'gemini-2.5-flash', thinkingBudget: 1024 },
@@ -118,6 +167,7 @@ export async function POST(request) {
     const isEn = language === 'en';
     const themes = isEn ? STORY_THEMES.en : STORY_THEMES.he;
     const randomTheme = themes[Math.floor(Math.random() * themes.length)];
+    const sharedEflLevel = isEn ? getSharedIsraeliEflLevel(members) : '';
 
     const membersList = members
       .map((m) =>
@@ -138,7 +188,7 @@ export async function POST(request) {
           ? 'נקבה, בת'
           : 'זכר, בן';
         return isEn
-          ? `- Station ${idx + 1}: Leader MUST be ${m.name} (${genderLabel}, age ${m.age}). Task format: ${getAgeLevelInstruction(m.age, true)}`
+          ? `- Station ${idx + 1}: Leader MUST be ${m.name} (${genderLabel}, age ${m.age}). Curriculum & Task: ${getAgeLevelInstruction(m.age, true)}`
           : `- תחנה ${idx + 1}: המוביל/ה חייב/ת להיות ${m.name} (${genderLabel} ${m.age}). מבנה המשימה: ${getAgeLevelInstruction(m.age, false)}`;
       })
       .join('\n');
@@ -146,18 +196,19 @@ export async function POST(request) {
     const worksheetPlanText = members
       .map((m) =>
         isEn
-          ? `- Worksheet for ${m.name} (age ${m.age}): age-appropriate Hanukkah questions/tasks.`
-          : `- דף עבודה עבור ${m.name} (גיל ${m.age}): שאלות ומשימות חנוכה מותאמות לגיל.`
+          ? `- Worksheet for ${m.name} (age ${m.age}): ${getWorksheetEflInstruction(m.age, true)}`
+          : `- דף עבודה עבור ${m.name} (גיל ${m.age}): ${getWorksheetEflInstruction(m.age, false)}`
       )
       .join('\n');
 
     const prompt = isEn
       ? `
-Create a personalized Hanukkah tabletop puzzle game / worksheets in clear, engaging English.
+Create a personalized Hanukkah tabletop puzzle game / worksheets in English aligned strictly with the Israeli Ministry of Education English as a Foreign Language (EFL) Curriculum (Pre-Foundation, Foundation/Band I, Intermediate/Band II, Proficiency/Band III).
 Theme for this session: ${randomTheme}
 Family: ${familyName || 'Our Family'}
 Members: ${membersList}
 Style: ${style === 'funny' ? 'Lighthearted and funny' : 'Adventure and mystery'}
+Shared Story English Level (for title, subtitle, intro_story, and final_puzzle): ${sharedEflLevel}
 Type: ${
           activityType === 'escape_room'
             ? '4-Station Puzzle Challenge ONLY (4 stations + final code check). Set worksheets to [].'
@@ -166,34 +217,35 @@ Type: ${
             : 'BOTH a 4-Station Puzzle Challenge + final code check AND 1 personal worksheet per member.'
         }
 
-MANDATORY STATION ASSIGNMENTS:
+MANDATORY STATION ASSIGNMENTS (Strictly match the Israeli EFL curriculum level for each member's age):
 ${stationPlanText}
 
-MANDATORY WORKSHEET ASSIGNMENTS:
+MANDATORY WORKSHEET ASSIGNMENTS (Strictly match the Israeli EFL curriculum level for each member's age):
 ${worksheetPlanText}
 
 STRICT LOGIC & QUALITY RULES:
-1. MATHEMATICAL & LOGICAL PROOF: In your internal thinking before generating JSON, solve every single riddle step-by-step and verify there is ONLY ONE unambiguous solution and zero contradictions.
-2. GENDER: Strictly use he/him for Male and she/her for Female as specified.
-3. ZERO-PREP & REALITY: Never mention imaginary locks, hidden notes, secret boxes, or unprinted drawings.
-4. CLEAN OUTPUT: Never write drafts, self-corrections, or "let's change the riddle" anywhere in the JSON.
-5. For "word_length" stations, "answer_word" MUST be a single word (no spaces) between 3 and 9 letters long.
-6. For "emoji_count" stations, include the exact "emoji_row" inside the "puzzle" text too, and keep the target emoji count between 1 and 9.
+1. ISRAELI EFL CURRICULUM ALIGNMENT: Strictly respect vocabulary bands (Band I / II / III) and grammatical complexity for each participant's age. Never use advanced idioms or complex clauses for elementary/foundation learners.
+2. MATHEMATICAL & LOGICAL PROOF: In your internal thinking before generating JSON, solve every single riddle step-by-step and verify there is ONLY ONE unambiguous solution and zero contradictions.
+3. GENDER: Strictly use he/him for Male and she/her for Female as specified.
+4. ZERO-PREP & REALITY: Never mention imaginary locks, hidden notes, secret boxes, or unprinted drawings.
+5. CLEAN OUTPUT: Never write drafts, self-corrections, or "let's change the riddle" anywhere in the JSON.
+6. For "word_length" stations, "answer_word" MUST be a single word (no spaces) between 3 and 9 letters long.
+7. For "emoji_count" stations, include the exact "emoji_row" inside the "puzzle" text too, and keep the target emoji count between 1 and 9.
 
 Return ONLY valid JSON:
 {
   "title": "Festive title with family name",
   "subtitle": "Short subtitle",
-  "intro_story": "Short 3-4 sentence opening story based on the theme featuring all members",
+  "intro_story": "Short 3-4 sentence opening story calibrated to the shared EFL level featuring all members",
   "stations": [
     {
       "number": 1,
       "title": "Station title",
       "lead_member": "Assigned member name",
       "age_note": "Age X",
-      "story_context": "1-sentence intro",
-      "puzzle": "Clear puzzle text asking the player to count the emojis or count the letters of the solved word",
-      "hint": "Short helpful hint",
+      "story_context": "1-sentence intro at the member's EFL level",
+      "puzzle": "Clear puzzle text calibrated to the member's Israeli EFL curriculum level, asking to count emojis or count letters of the solved word",
+      "hint": "Short helpful hint at the member's EFL level",
       "solution_type": "word_length or emoji_count",
       "answer_word": "Single solved word (if word_length, otherwise empty string)",
       "emoji_row": "The exact emoji string from the puzzle (if emoji_count, otherwise empty string)",
@@ -212,7 +264,7 @@ Return ONLY valid JSON:
       "age": 8,
       "title": "Worksheet title",
       "activity_type": "Activity type",
-      "instructions": "Clear instructions",
+      "instructions": "Clear instructions calibrated to the member's Israeli EFL level",
       "content_lines": ["Task/Question 1", "Task/Question 2", "Task/Question 3"]
     }
   ],
@@ -295,7 +347,6 @@ ${worksheetPlanText}
     const cleanedText = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
     const parsed = JSON.parse(cleanedText);
 
-    // אימות וחישוב דטרמיניסטי 100% בקוד השרת (ללא הזיות ספירה!)
     const verifiedStationAnswers = [];
     const digits = [];
 
