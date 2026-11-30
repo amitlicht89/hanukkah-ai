@@ -22,9 +22,9 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/images/maccabees-bg.jpg',
-        width: 1200,
-        height: 675,
+        url: 'https://hanukkah-ai.vercel.app/images/og-maccabees.jpg',
+        width: 800,
+        height: 450,
         alt: 'חדר בריחה ודפי עבודה לחנוכה בכיכוב בני הבית',
       },
     ],
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     title: 'חנוכה משפחתי AI 🕎 חדר בריחה ודפי עבודה בכיכוב בני הבית',
     description:
       'הזינו את שמות וגילאי המשפחה וקבלו תוך שניות פעילות חנוכה מותאמת לכל גיל!',
-    images: ['/images/maccabees-bg.jpg'],
+    images: ['https://hanukkah-ai.vercel.app/images/og-maccabees.jpg'],
   },
 };
 
