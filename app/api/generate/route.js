@@ -1,4 +1,5 @@
 export const maxDuration = 60;
+
 import { NextResponse } from 'next/server';
 
 export async function POST(request) {
@@ -20,7 +21,11 @@ export async function POST(request) {
     const isEn = language === 'en';
 
     const membersList = members
-      .map((m) => (isEn ? `${m.name} (age ${m.age})` : `${m.name} (גיל ${m.age})`))
+      .map((m) =>
+        isEn
+          ? `${m.name} (${m.gender === 'female' ? 'Female / Girl' : 'Male / Boy'}, age ${m.age})`
+          : `${m.name} (${m.gender === 'female' ? 'נקבה / בת' : 'זכר / בן'}, גיל ${m.age})`
+      )
       .join(', ');
 
     const prompt = isEn
@@ -38,12 +43,18 @@ Family Details:
             : 'Create BOTH a home Escape Room (4 stations + final puzzle) AND a personalized worksheet/task for each household member.'
         }
 
-Critical Age-Adaptation Guidelines:
-1. Weave ALL household members' names into the story, puzzles, and worksheets.
-2. Ages 3-6 (Preschool): Indoor scavenger hunt tasks, counting up to 10, color/shape recognition, or clear drawing prompts.
-3. Ages 7-12 (Elementary): Simple word scrambles, rhyming riddles, basic ciphers (like reversed words), Hanukkah trivia, fill-in-the-blank stories.
-4. Ages 13+ (Teens & Adults): Logic puzzles, anagrams, multi-step clues, and connecting information gathered by younger members.
-5. Make sure every puzzle is 100% solvable and its exact answer matches what appears in host_key.
+CRITICAL RULES (MUST FOLLOW STRICTLY):
+1. ACCURATE GENDER PRONOUNS: Always use the exact pronouns specified for each participant (he/him for Male, she/her for Female). Never guess gender from the name.
+2. ZERO-PREP POLICY (NO ADVANCE SETUP):
+   - NEVER create tasks that require parents to hide notes, paper cutouts, or objects around the house beforehand.
+   - NEVER require cutting, gluing, or preparing props in advance.
+   - Every puzzle MUST be 100% ready to play immediately upon printing (or reading from screen): riddles, word puzzles, ciphers, trivia, drawing directly on the worksheet, or quick household tasks using everyday items that naturally exist in every home (e.g., "Count how many spoons are in the kitchen drawer", "Find 3 blue items in the living room").
+   - NEVER include parent/host instructions inside the player's puzzle text.
+3. AGE ADAPTATION:
+   - Ages 3-6 (Preschool): Counting everyday items in the room, finding colors/shapes, or drawing prompts directly on the page.
+   - Ages 7-12 (Elementary): Simple word scrambles, rhyming riddles, basic ciphers (reversed words), Hanukkah trivia, fill-in-the-blank stories.
+   - Ages 13+ (Teens & Adults): Logic puzzles, anagrams, multi-step clues, and connecting information gathered by younger members.
+4. Make sure every puzzle is 100% solvable and its exact answer matches host_key.
 
 Return ONLY valid JSON following this exact structure (all text values MUST be in English):
 {
@@ -57,7 +68,7 @@ Return ONLY valid JSON following this exact structure (all text values MUST be i
       "lead_member": "Name of the family member leading this station",
       "age_note": "Age group fit",
       "story_context": "Short sentence connecting to the plot",
-      "puzzle": "Full, clear puzzle or task text ready for printing",
+      "puzzle": "Full, clear zero-prep puzzle or task text ready for printing",
       "hint": "Emergency hint in case they get stuck"
     }
   ],
@@ -101,12 +112,19 @@ Return ONLY valid JSON following this exact structure (all text values MUST be i
             : 'צור גם חדר בריחה ביתי (4 תחנות + חידה סופית) וגם דף עבודה/משימה אישית לכל אחד מבני הבית.'
         }
 
-הנחיות קריטיות להתאמת גילאים:
-1. שזור את שמות כל בני הבית בעלילה, בחידות ובדפי העבודה.
-2. גילאי 3-6 (גן): משימות חיפוש בבית, ספירה עד 10, זיהוי צבעים, או הנחיית ציור ברורה.
-3. גילאי 7-12 (יסודי): צפנים פשוטים (כמו אותיות הפוכות או גימטריה קלה), חידות חרוזים, טריוויה על חנוכה, השלמת מילים.
-4. גילאי 13+ (נוער ומבוגרים): חידות היגיון, גימטריה מתקדמת, רמזים מתוחכמים וחיבור חלקי המידע.
-5. ודא שכל חידה היא פתירה ב-100% ושהפתרון שלה תואם במדויק את מה שמופיע בדף הפתרונות (host_key).
+כללי ברזל מחייבים (אין לחרוג מהם!):
+1. הקפדה מוחלטת על מגדר (זכר/נקבה): פנה לכל משתתף ומשתתפת בלשון המדויקת (זכר או נקבה) שצוינה ליד שמם! אל תנחש מגדר לפי השם.
+2. אפס הכנה מראש (Zero-Prep):
+   - אסור בתכלית האיסור ליצור משימות שמצריכות הכנה מוקדמת מצד ההורים!
+   - אין להחביא פתקים, סופגניות נייר, חפצים או רמזים מראש ברחבי הבית.
+   - אין לבקש לגזור, להדביק או להכין אביזרים מראש.
+   - כל תחנה ומשימה חייבות להיות מוכנות למשחק מיידי ברגע שמדפיסים את החוברת (או קוראים מהמסך): חידות היגיון, צפנים, גימטריה, טריוויה, משחקי מילים, ציור על הדף עצמו, או משימות קלילות עם חפצים יומיומיים שכבר קיימים באופן טבעי בכל בית (כמו: "מצאו 3 חפצים כחולים בסלון", "ספרו כמה חלונות יש בחדר", "הביאו נעל אחת של [שם]").
+   - לעולם אל תכתוב הוראות להורים בתוך טקסט החידה של השחקנים.
+3. התאמת גילאים:
+   - גילאי 3-6 (גן): ספירת חפצים קיימים בחדר, זיהוי צבעים/צורות, או הנחיית ציור ברורה על הדף.
+   - גילאי 7-12 (יסודי): צפנים פשוטים (אותיות הפוכות או גימטריה קלה), חידות חרוזים, טריוויה על חנוכה, השלמת מילים.
+   - גילאי 13+ (נוער ומבוגרים): חידות היגיון, גימטריה מתקדמת, רמזים מתוחכמים וחיבור חלקי המידע.
+4. ודא שכל חידה פתירה ב-100% ושהפתרון שלה תואם במדויק את מה שמופיע בדף הפתרונות (host_key).
 
 החזר תשובה בפורמט JSON תקין בלבד לפי המבנה המדויק הבא:
 {
@@ -120,7 +138,7 @@ Return ONLY valid JSON following this exact structure (all text values MUST be i
       "lead_member": "שם בן/בת הבית שמובילים את התחנה",
       "age_note": "התאמה לגיל",
       "story_context": "משפט קישור קצר לעלילה",
-      "puzzle": "טקסט החידה או המשימה המלאה בצורה ברורה להדפסה",
+      "puzzle": "טקסט החידה או המשימה המלאה (ללא צורך בהכנה מראש)",
       "hint": "רמז חירום למקרה שנתקעים"
     }
   ],
