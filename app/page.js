@@ -179,7 +179,14 @@ export default function Home() {
         }),
       });
 
-      const data = await res.json();
+ const rawResponse = await res.text();
+      let data;
+      try {
+        data = JSON.parse(rawResponse);
+      } catch {
+        throw new Error('השרת התעכב לרגע ביצירת החוברת. לחצו שוב על הכפתור וננסה מיד!');
+      }
+
       if (!res.ok) throw new Error(data.error || 'שגיאה ביצירת החוברת');
       setResult({ ...data, lang: language });
     } catch (err) {
