@@ -836,4 +836,538 @@ export default function Home() {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-shimmer w-full bg-gradient-to-l from-amber-500 via-yellow-300
+                className="btn-shimmer w-full bg-gradient-to-l from-amber-500 via-yellow-300 to-amber-500 disabled:from-slate-600 disabled:to-slate-600 text-slate-950 font-black text-lg py-4 rounded-2xl shadow-[0_0_30px_rgba(251,191,36,0.45)] transition-all transform hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+              >
+                {loading
+                  ? 'מדליק את לפיד המכבים ויוצר את הפעילות... ⏳'
+                  : language === 'en'
+                  ? 'צור פעילות חנוכה באנגלית ✨'
+                  : 'צור לנו פעילות חנוכה אישית ✨'}
+              </button>
+            </form>
+
+            {/* רצועת אלמנטים ויזואליים מאוירים */}
+            {!result && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-10 text-center">
+                <div className="bg-[#0f173a]/85 backdrop-blur-md border border-amber-400/30 rounded-2xl p-5 shadow-lg hover:border-amber-400/70 transition">
+                  <div className="flex justify-center mb-2">
+                    <MaccabeeShieldIllustration className="w-12 h-14 float-slow" />
+                  </div>
+                  <h3 className="font-black text-amber-300 text-sm">1. מותאם לכל בן משפחה</h3>
+                  <p className="text-xs text-indigo-100/80 mt-1">
+                    פנייה מדויקת בזכר או נקבה ורמת קושי שתפורה בדיוק לגיל של כל אחד.
+                  </p>
+                </div>
+
+                <div className="bg-[#0f173a]/85 backdrop-blur-md border border-amber-400/30 rounded-2xl p-5 shadow-lg hover:border-amber-400/70 transition">
+                  <div className="flex justify-center mb-2">
+                    <DreidelIllustration className="w-12 h-14 spin-dreidel" />
+                  </div>
+                  <h3 className="font-black text-amber-300 text-sm">2. משחק אונליין אינטראקטיבי</h3>
+                  <p className="text-xs text-indigo-100/80 mt-1">
+                    עונים על החידות ישירות באתר תחנה אחר תחנה עם צלילים, קונפטי ופיצוח הקוד!
+                  </p>
+                </div>
+
+                <div className="bg-[#0f173a]/85 backdrop-blur-md border border-amber-400/30 rounded-2xl p-5 shadow-lg hover:border-amber-400/70 transition">
+                  <div className="text-4xl mb-3 mt-1">🖨️✨</div>
+                  <h3 className="font-black text-amber-300 text-sm">3. או מדפיסים בלחיצה</h3>
+                  <p className="text-xs text-indigo-100/80 mt-1">
+                    מעדיפים נייר ועט? עברו לתצוגת הדפסה נקייה עם דפי עבודה ודף פתרונות.
+                  </p>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* --- אזור התוצר (מצב אונליין + מצב הדפסה) --- */}
+        {result && (
+          <section ref={resultRef} className="max-w-3xl mx-auto mt-10 px-4">
+            {/* סרגל עליון למעבר בין אונליין, הדפסה וצלילים */}
+            <div className="no-print flex flex-wrap justify-between items-center gap-3 bg-[#0f173a]/95 backdrop-blur-md border-2 border-amber-400/50 text-white p-3.5 rounded-2xl shadow-xl mb-6">
+              {hasStations ? (
+                <div className="flex bg-[#070b1e] p-1 rounded-xl border border-indigo-400/30">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('online')}
+                    className={`px-4 py-2 rounded-lg text-sm font-black transition cursor-pointer ${
+                      viewMode === 'online'
+                        ? 'bg-gradient-to-l from-amber-500 to-yellow-400 text-slate-950 shadow'
+                        : 'text-indigo-200 hover:text-white'
+                    }`}
+                  >
+                    {t.onlineTab}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('print')}
+                    className={`px-4 py-2 rounded-lg text-sm font-black transition cursor-pointer ${
+                      viewMode === 'print'
+                        ? 'bg-gradient-to-l from-amber-500 to-yellow-400 text-slate-950 shadow'
+                        : 'text-indigo-200 hover:text-white'
+                    }`}
+                  >
+                    {t.printTab}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 px-2">
+                  <span className="text-2xl">🎉</span>
+                  <span className="font-bold text-amber-200">דפי העבודה שלכם מוכנים!</span>
+                </div>
+              )}
+
+              <div className="flex items-center gap-2">
+                {hasStations && viewMode === 'online' && (
+                  <button
+                    type="button"
+                    onClick={() => setSoundEnabled((prev) => !prev)}
+                    className={`text-sm font-bold px-3.5 py-2.5 rounded-xl border transition cursor-pointer ${
+                      soundEnabled
+                        ? 'bg-[#16204d] border-indigo-400/40 text-amber-200 hover:border-amber-400/70'
+                        : 'bg-slate-800/80 border-slate-600 text-slate-400 hover:text-white'
+                    }`}
+                    title={soundEnabled ? t.soundOn : t.soundOff}
+                  >
+                    {soundEnabled ? t.soundOn : t.soundOff}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm px-5 py-2.5 rounded-xl shadow transition cursor-pointer"
+                >
+                  {t.printBtn}
+                </button>
+              </div>
+            </div>
+
+            {/* ================= מצב 1: משחק אינטראקטיבי אונליין (מוסתר בהדפסה) ================= */}
+            {hasStations && viewMode === 'online' && (
+              <div
+                dir={isResultEnglish ? 'ltr' : 'rtl'}
+                className={`no-print bg-[#0f173a]/95 backdrop-blur-xl border-2 border-amber-400/60 rounded-3xl p-6 md:p-9 shadow-[0_20px_60px_rgba(0,0,0,0.75)] space-y-6 ${
+                  isResultEnglish ? 'text-left' : 'text-right'
+                }`}
+              >
+                {/* פס התקדמות וספרות הקוד שנאספו */}
+                {gameStep > 0 && gameStep <= stations.length + 1 && (
+                  <div className="bg-[#070b1e]/80 border border-indigo-400/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                    <div className="text-sm font-bold text-amber-200">{t.progressLabel}</div>
+                    <div className="flex items-center gap-2.5">
+                      {stations.map((st) => {
+                        const digit = collectedDigits[st.number];
+                        const isCurrent = gameStep === st.number;
+                        return (
+                          <div key={st.number} className="flex flex-col items-center gap-1">
+                            <div
+                              className={`w-11 h-12 rounded-xl flex items-center justify-center text-xl font-black border-2 transition-all ${
+                                digit
+                                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.35)]'
+                                  : isCurrent
+                                  ? 'bg-amber-400/20 border-amber-400 text-amber-300 animate-pulse'
+                                  : 'bg-[#16204d]/60 border-indigo-400/30 text-indigo-300/40'
+                              }`}
+                            >
+                              {digit || '?'}
+                            </div>
+                            <span className="text-[11px] text-indigo-200/70">
+                              {t.stationWord} {st.number}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* מסך פתיחה (Step 0) */}
+                {gameStep === 0 && (
+                  <div className="text-center space-y-6 py-4">
+                    <div className="text-4xl">🕎 ✨ 🛡️</div>
+                    <div className="space-y-2">
+                      <h2 className="text-3xl font-black text-amber-300">{result.title}</h2>
+                      {result.subtitle && <p className="text-indigo-200 text-lg">{result.subtitle}</p>}
+                    </div>
+
+                    <div
+                      className={`bg-[#16204d]/80 border border-amber-400/30 rounded-2xl p-6 text-indigo-50 leading-relaxed text-lg whitespace-pre-line ${
+                        isResultEnglish ? 'text-left' : 'text-right'
+                      }`}
+                    >
+                      <h3 className="font-black text-amber-300 text-base mb-2">{t.introTitle}</h3>
+                      {result.intro_story}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSound('start');
+                        setGameStep(1);
+                      }}
+                      className="btn-shimmer inline-flex items-center justify-center gap-2 bg-gradient-to-l from-amber-500 via-yellow-300 to-amber-500 text-slate-950 font-black text-xl px-10 py-4 rounded-2xl shadow-[0_0_30px_rgba(251,191,36,0.45)] hover:scale-[1.02] transition cursor-pointer"
+                    >
+                      {t.startMission}
+                    </button>
+                  </div>
+                )}
+
+                {/* מסך תחנה פעילה (Steps 1..N) */}
+                {currentStation && (() => {
+                  const expectedObj = getExpectedStationAnswer(currentStation, currentStationIdx);
+                  return (
+                    <div className="space-y-6">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-400/25 pb-4">
+                        <div>
+                          <span className="text-xs font-bold uppercase tracking-wider text-amber-300/90">
+                            {t.stationWord} {currentStation.number} {t.stationOf} {stations.length}
+                          </span>
+                          <h3 className="text-2xl font-black text-white mt-0.5">
+                            {currentStation.title}
+                          </h3>
+                        </div>
+                        <span className="text-xs font-black bg-amber-400/20 border border-amber-400/40 text-amber-200 px-3.5 py-1.5 rounded-full">
+                          👤 {t.leadMember}: {currentStation.lead_member} ({currentStation.age_note})
+                        </span>
+                      </div>
+
+                      {currentStation.story_context && (
+                        <p className="text-indigo-200 italic text-base">
+                          {currentStation.story_context}
+                        </p>
+                      )}
+
+                      <div className="bg-white text-slate-900 rounded-2xl p-6 border-2 border-amber-300 shadow-lg">
+                        <p className="text-lg md:text-xl leading-relaxed whitespace-pre-line font-bold">
+                          {currentStation.puzzle}
+                        </p>
+                      </div>
+
+                      {/* אזור רמז חירום נסתר */}
+                      {!stationSolved && (
+                        <div className="space-y-3">
+                          <div className="flex flex-wrap items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => setShowHint((prev) => !prev)}
+                              className="text-sm font-bold text-amber-300 hover:text-amber-200 bg-amber-400/10 border border-amber-400/30 px-4 py-2 rounded-xl transition cursor-pointer"
+                            >
+                              {showHint ? t.hideHint : t.needHint}
+                            </button>
+
+                            {wrongAttempts >= 2 && !revealedAnswer && (
+                              <button
+                                type="button"
+                                onClick={() => setRevealedAnswer(true)}
+                                className="text-xs font-bold text-indigo-300 hover:text-white underline cursor-pointer"
+                              >
+                                {t.revealAnswer}
+                              </button>
+                            )}
+                          </div>
+
+                          {showHint && (
+                            <div className="bg-indigo-950/90 border border-amber-400/30 text-amber-100 rounded-xl p-4 text-sm">
+                              <strong>{t.emergencyHint}</strong> {currentStation.hint}
+                            </div>
+                          )}
+
+                          {revealedAnswer && (
+                            <div className="bg-slate-900/90 border border-indigo-400/40 text-indigo-100 rounded-xl p-4 text-sm">
+                              <strong>{expectedObj.answer}</strong> — {expectedObj.explanation}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* טופס תשובה או הודעת הצלחה */}
+                      {!stationSolved ? (
+                        <form onSubmit={handleCheckStationAnswer} className="space-y-3 pt-2">
+                          <div className="flex flex-col sm:flex-row gap-3">
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              value={answerInput}
+                              onChange={(e) => {
+                                setAnswerInput(e.target.value);
+                                setFeedbackError('');
+                              }}
+                              placeholder={t.enterAnswerPlaceholder}
+                              className="flex-1 rounded-2xl border-2 border-indigo-400/40 bg-[#070b1e] text-white text-center text-2xl font-black tracking-widest px-4 py-3.5 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400"
+                            />
+                            <button
+                              type="submit"
+                              className="bg-gradient-to-l from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-black text-lg px-8 py-3.5 rounded-2xl shadow-lg transition cursor-pointer"
+                            >
+                              {t.checkAnswer}
+                            </button>
+                          </div>
+
+                          {feedbackError && (
+                            <div className="bg-red-500/20 border border-red-400/50 text-red-200 px-4 py-3 rounded-xl text-sm font-bold text-center">
+                              {feedbackError}
+                            </div>
+                          )}
+                        </form>
+                      ) : (
+                        <div className="bg-emerald-500/15 border-2 border-emerald-400 rounded-2xl p-6 space-y-4 text-center">
+                          <h4 className="text-xl font-black text-emerald-300">{t.correctTitle}</h4>
+                          <p className="text-indigo-100 text-sm">{expectedObj.explanation}</p>
+                          <div className="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/50 px-5 py-2 rounded-xl">
+                            <span className="text-sm font-bold text-emerald-200">
+                              {t.collectedDigitLabel}
+                            </span>
+                            <span className="text-2xl font-black text-white">
+                              {expectedObj.answer}
+                            </span>
+                          </div>
+                          <div>
+                            <button
+                              type="button"
+                              onClick={handleGoToNextStep}
+                              className="btn-shimmer bg-gradient-to-l from-amber-500 via-yellow-300 to-amber-500 text-slate-950 font-black text-lg px-8 py-3.5 rounded-2xl shadow-lg hover:scale-[1.02] transition cursor-pointer"
+                            >
+                              {gameStep < stations.length ? t.nextStation : t.goToFinalLock}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* מסך המנעול הסופי (Step N+1) */}
+                {gameStep === stations.length + 1 && (
+                  <div className="text-center space-y-6 py-4">
+                    <div className="text-5xl">🔐</div>
+                    <h3 className="text-3xl font-black text-amber-300">
+                      {result.final_puzzle?.title || t.goToFinalLock}
+                    </h3>
+                    <p className="text-indigo-100 max-w-lg mx-auto leading-relaxed">
+                      {result.final_puzzle?.instructions}
+                    </p>
+
+                    <form
+                      onSubmit={handleCheckFinalCode}
+                      className="max-w-md mx-auto space-y-4 pt-2"
+                    >
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={finalCodeInput}
+                        onChange={(e) => {
+                          setFinalCodeInput(e.target.value);
+                          setFinalError('');
+                        }}
+                        placeholder={t.finalLockPlaceholder}
+                        className="w-full rounded-2xl border-2 border-amber-400/60 bg-[#070b1e] text-amber-300 text-center text-3xl font-black tracking-[0.4em] px-4 py-4 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                      />
+
+                      {finalError && (
+                        <div className="bg-red-500/20 border border-red-400/50 text-red-200 px-4 py-3 rounded-xl text-sm font-bold">
+                          {finalError}
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        className="btn-shimmer w-full bg-gradient-to-l from-amber-500 via-yellow-300 to-amber-500 text-slate-950 font-black text-xl py-4 rounded-2xl shadow-[0_0_30px_rgba(251,191,36,0.45)] hover:scale-[1.01] transition cursor-pointer"
+                      >
+                        {t.unlockVault}
+                      </button>
+                    </form>
+                  </div>
+                )}
+
+                {/* מסך ניצחון (Step N+2) */}
+                {gameStep === stations.length + 2 && (
+                  <div className="text-center space-y-6 py-6">
+                    <div className="text-6xl animate-bounce">🏆</div>
+                    <h3 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-l from-amber-300 via-yellow-200 to-amber-400">
+                      {t.victoryTitle}
+                    </h3>
+
+                    <div className="inline-flex items-center gap-3 bg-emerald-500/20 border-2 border-emerald-400 px-6 py-3 rounded-2xl">
+                      <span className="font-bold text-emerald-200">{t.crackedCodeLabel}</span>
+                      <span dir="ltr" className="text-3xl font-black tracking-widest text-white">
+                        {result.host_key?.final_code}
+                      </span>
+                    </div>
+
+                    {result.final_puzzle?.victory_message && (
+                      <p className="text-lg text-indigo-100 max-w-xl mx-auto leading-relaxed bg-[#16204d]/80 border border-amber-400/30 rounded-2xl p-5">
+                        {result.final_puzzle.victory_message}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap justify-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={resetOnlineGame}
+                        className="bg-[#16204d] hover:bg-[#1e2b66] border border-indigo-400/40 text-white font-bold px-6 py-3 rounded-xl transition cursor-pointer"
+                      >
+                        {t.playAgain}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setViewMode('print')}
+                        className="bg-gradient-to-l from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-black px-6 py-3 rounded-xl shadow transition cursor-pointer"
+                      >
+                        {t.viewWorksheetsBtn}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ================= מצב 2: החוברת המלאה להדפסה (מוצגת תמיד בזמן הדפסה) ================= */}
+            <div className={viewMode === 'print' || !hasStations ? 'block' : 'hidden print:block'}>
+              <div
+                dir={isResultEnglish ? 'ltr' : 'rtl'}
+                className={`bg-white text-slate-900 border-4 border-amber-400 rounded-3xl p-8 shadow-2xl print:shadow-none print:border-0 print:p-0 space-y-8 ${
+                  isResultEnglish ? 'text-left' : 'text-right'
+                }`}
+              >
+                <header className="text-center border-b-2 border-amber-400 pb-6 space-y-2">
+                  <div className="text-2xl">🕎 ✨ 🕎</div>
+                  <h2 className="text-3xl font-black text-indigo-950">{result.title}</h2>
+                  {result.subtitle && <p className="text-lg text-slate-600">{result.subtitle}</p>}
+                </header>
+
+                <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-5 print:bg-white print:border-slate-300">
+                  <h3 className="font-bold text-lg text-amber-900 mb-2">{t.introTitle}</h3>
+                  <p className="leading-relaxed whitespace-pre-line">{result.intro_story}</p>
+                </div>
+
+                {result.stations?.length > 0 && (
+                  <div className="space-y-6">
+                    <h3 className="text-2xl font-black text-indigo-950 border-b pb-2">
+                      {t.stationsTitle}
+                    </h3>
+                    {result.stations.map((station) => (
+                      <div
+                        key={station.number}
+                        className="avoid-break border border-slate-300 rounded-2xl p-5 space-y-3"
+                      >
+                        <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2">
+                          <h4 className="font-black text-lg text-indigo-900">
+                            {t.stationWord} {station.number}: {station.title}
+                          </h4>
+                          <span className="text-xs font-bold bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full print:border print:border-slate-400">
+                            {t.leadMember}: {station.lead_member} ({station.age_note})
+                          </span>
+                        </div>
+                        <p className="text-sm text-slate-600 italic">{station.story_context}</p>
+                        <p className="text-base leading-relaxed whitespace-pre-line font-medium">
+                          {station.puzzle}
+                        </p>
+                        <div className="pt-2 border-t border-dashed border-slate-200 text-sm text-slate-500">
+                          <strong>{t.emergencyHint}</strong> {station.hint}
+                        </div>
+                      </div>
+                    ))}
+
+                    {result.final_puzzle && (
+                      <div className="avoid-break border-2 border-amber-500 rounded-2xl p-5 bg-amber-50/40 print:bg-white space-y-2">
+                        <h4 className="font-black text-xl text-amber-900">
+                          🏆 {result.final_puzzle.title}
+                        </h4>
+                        <p className="leading-relaxed whitespace-pre-line">
+                          {result.final_puzzle.instructions}
+                        </p>
+                        <div className="mt-4 pt-3 border-t border-amber-200 font-bold text-slate-700">
+                          {t.finalCodeLine}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {result.worksheets?.length > 0 && (
+                  <div className="page-break space-y-6">
+                    <h3 className="text-2xl font-black text-indigo-950 border-b pb-2">
+                      {t.worksheetsTitle}
+                    </h3>
+                    {result.worksheets.map((ws, idx) => (
+                      <div
+                        key={idx}
+                        className="avoid-break border border-slate-300 rounded-2xl p-5 space-y-3"
+                      >
+                        <div className="flex justify-between items-center border-b pb-2">
+                          <h4 className="font-black text-lg">
+                            {t.worksheetFor} {ws.for_member} ({t.ageWord} {ws.age}) – {ws.title}
+                          </h4>
+                          <span className="text-xs bg-slate-100 px-2.5 py-1 rounded-full">
+                            {ws.activity_type}
+                          </span>
+                        </div>
+                        <p className="font-medium text-slate-700">{ws.instructions}</p>
+                        <ul className="space-y-3 pt-2">
+                          {ws.content_lines?.map((line, i) => (
+                            <li key={i} className="pb-2 border-b border-dotted border-slate-300">
+                              {line}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {result.host_key && (
+                  <div className="page-break border-2 border-dashed border-slate-400 rounded-2xl p-6 space-y-4">
+                    <h3 className="text-xl font-black text-slate-900">{t.hostKeyTitle}</h3>
+
+                    {result.host_key.station_answers?.length > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="font-bold">{t.stationAnswersTitle}</h4>
+                        <ul className="list-disc list-inside space-y-1 text-sm">
+                          {result.host_key.station_answers.map((ans) => (
+                            <li key={ans.station_number}>
+                              <strong>
+                                {t.stationWord} {ans.station_number}:
+                              </strong>{' '}
+                              {ans.answer} ({ans.explanation})
+                            </li>
+                          ))}
+                        </ul>
+                        {result.host_key.final_code && (
+                          <p className="font-bold text-indigo-900 pt-1">
+                            {t.finalCodeLabel} {result.host_key.final_code}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {result.host_key.worksheet_answers?.length > 0 && (
+                      <div className="space-y-2 pt-2 border-t">
+                        <h4 className="font-bold">{t.worksheetAnswersTitle}</h4>
+                        <ul className="list-disc list-inside space-y-1 text-sm">
+                          {result.host_key.worksheet_answers.map((ans, i) => (
+                            <li key={i}>
+                              <strong>{ans.for_member}:</strong> {ans.answer}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* --- תחתית העמוד (Footer) עם זכויות יוצרים --- */}
+      <footer className="relative z-10 border-t border-amber-400/20 bg-[#050817]/90 backdrop-blur-md py-5 px-4 text-center print:bg-white print:border-slate-200 print:py-2">
+        <p className="text-sm font-bold text-amber-200/90 print:text-slate-600">
+          © כל הזכויות שמורות לעמית ליכטמן
+        </p>
+      </footer>
+    </main>
+  );
+}
