@@ -2,23 +2,89 @@
 
 @keyframes flicker {
   0%, 100% {
-    transform: scale(1) rotate(-1deg);
-    opacity: 0.95;
+    transform: scale(1) rotate(-1.5deg);
+    opacity: 0.92;
   }
   50% {
-    transform: scale(1.08, 0.94) rotate(1.5deg);
+    transform: scale(1.1, 0.92) rotate(2deg);
     opacity: 1;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(4deg);
+  }
+}
+
+@keyframes spinDreidel {
+  0%, 100% {
+    transform: rotate(-8deg) scale(1);
+  }
+  50% {
+    transform: rotate(8deg) scale(1.06);
+  }
+}
+
+@keyframes riseSpark {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-160px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
   }
 }
 
 .candle-flame {
   transform-origin: bottom center;
-  animation: flicker 2.2s infinite ease-in-out;
+  animation: flicker 2s infinite ease-in-out;
 }
 
 .candle-flame-delay {
   transform-origin: bottom center;
-  animation: flicker 2.7s infinite ease-in-out 0.6s;
+  animation: flicker 2.5s infinite ease-in-out 0.6s;
+}
+
+.float-slow {
+  animation: floatSlow 5s infinite ease-in-out;
+}
+
+.spin-dreidel {
+  animation: spinDreidel 3.5s infinite ease-in-out;
+}
+
+.spark-1 {
+  animation: riseSpark 4.5s infinite ease-out;
+}
+
+.spark-2 {
+  animation: riseSpark 6s infinite ease-out 1.5s;
+}
+
+.spark-3 {
+  animation: riseSpark 5.2s infinite ease-out 3s;
+}
+
+.btn-shimmer {
+  background-size: 200% auto;
+  animation: shimmer 4s linear infinite;
 }
 
 @media print {
