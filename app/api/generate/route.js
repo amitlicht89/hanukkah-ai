@@ -1,3 +1,5 @@
+export const maxDuration = 60;
+
 import { NextResponse } from 'next/server';
 
 const STORY_THEMES = {
@@ -25,7 +27,7 @@ function getAgeLevelInstruction(age, isEn) {
   }
   if (age <= 12) {
     return isEn
-      ? 'Elementary (ages 7-12): Scrambled Hanukkah word OR rhyming Hanukkah riddle whose answer is ONE single Hebrew/English word of 4-8 letters ("answer_word"). Ask them to solve the word and count its letters. Set "solution_type" to "word_length".'
+      ? 'Elementary (ages 7-12): Scrambled Hanukkah word OR rhyming Hanukkah riddle whose answer is ONE single word of 4-8 letters ("answer_word"). Ask them to solve the word and count its letters. Set "solution_type" to "word_length".'
       : 'ילדי יסודי (7-12): סידור אותיות מבולבלות של מושג חנוכה או חידת חרוזים שתשובתה היא מילה בודדת אחת בת 4-8 אותיות ("answer_word"). בקש לגלות את המילה ולספור כמה אותיות יש בה. הגדר "solution_type" כ-"word_length".';
   }
   if (age <= 17) {
@@ -34,8 +36,8 @@ function getAgeLevelInstruction(age, isEn) {
       : 'נוער (13-17): פענוח כתב סתרים (אותיות הפוכות) או חידה שנונה שתשובתה היא מילה בודדת אחת בת 4-8 אותיות ("answer_word"). בקש לגלות את המילה ולספור כמה אותיות יש בה. הגדר "solution_type" כ-"word_length".';
   }
   return isEn
-    ? 'Adults (18+): Clean, self-contained 3-item logic deduction puzzle (e.g., 3 family members each chose a different sufganiya filling: jam, chocolate, vanilla — give 2 clear clues so ONLY ONE person matches vanilla, and set "answer_word" to that person\'s first name, 3-8 letters). Ask them to find the name and count its letters. Set "solution_type" to "word_length".'
-    : 'מבוגרים (18+): חידת אלימינציה נקייה ופתירה לחלוטין עם 3 משתתפים ו-3 פריטים (למשל: 3 מבני הבית בחרו מילוי שונה לסופגנייה — ריבה, שוקולד או וניל — תן 2 רמזים ברורים שמובילים חד-משמעית לאדם אחד שבחר וניל, וקבע את שמו הפרטי בן 3-8 אותיות כ-"answer_word"). בקש לגלות מי זה ולספור כמה אותיות יש בשמו הפרטי. הגדר "solution_type" כ-"word_length".';
+    ? 'Adults (18+): A 100% logically sound 3-person elimination puzzle (e.g., 3 family members each lit a different colored candle or chose a different sufganiya filling — provide exact clues so ONLY ONE unique person satisfies the target condition, and set "answer_word" to that person\'s first name, 3-8 letters). Ask them to solve who it is and count the letters in their first name. Set "solution_type" to "word_length".'
+    : 'מבוגרים (18+): חידת אלימינציה לוגית נקייה ופתירה ב-100% עם 3 משתתפים ו-3 פריטים (למשל: 3 מבני הבית בחרו מילוי שונה לסופגנייה — ריבה, שוקולד או וניל — תן רמזים מדויקים שמובילים חד-משמעית לאדם יחיד שבחר וניל, וקבע את שמו הפרטי בן 3-8 אותיות כ-"answer_word"). בקש לגלות מי זה ולספור כמה אותיות יש בשמו הפרטי. הגדר "solution_type" כ-"word_length".';
 }
 
 function countPureLetters(word) {
@@ -49,6 +51,52 @@ function countEmojiOccurrences(row, target) {
   const cleanTarget = String(target).replace(/\uFE0F/g, '').trim();
   if (!cleanTarget) return 0;
   return cleanRow.split(cleanTarget).length - 1;
+}
+
+async function generateWithBestModel(prompt, apiKey) {
+  // ניסיון ראשון עם המודל המתקדם ביותר (Pro), וגיבוי אוטומטי ל-Flash אם הגענו למכסה החינמית
+  const models = [
+    { name: 'gemini-2.5-pro', thinkingBudget: 2048 },
+    { name: 'gemini-2.5-flash', thinkingBudget: 1024 },
+  ];
+
+  let lastError = null;
+
+  for (const model of models) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model.name}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.4,
+              thinkingConfig: {
+                thinkingBudget: model.thinkingBudget,
+              },
+            },
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+        return data.candidates[0].content.parts[0].text;
+      }
+
+      lastError = data;
+      console.warn(`Model ${model.name} unavailable or rate-limited, falling back...`, data?.error?.message);
+    } catch (err) {
+      lastError = err;
+      console.warn(`Network error on ${model.name}, falling back...`, err);
+    }
+  }
+
+  throw new Error(lastError?.error?.message || 'All Gemini models failed');
 }
 
 export async function POST(request) {
@@ -124,12 +172,13 @@ ${stationPlanText}
 MANDATORY WORKSHEET ASSIGNMENTS:
 ${worksheetPlanText}
 
-STRICT RULES:
-1. GENDER: Strictly use he/him for Male and she/her for Female as specified.
-2. ZERO-PREP & REALITY: Never mention imaginary locks, hidden notes, secret boxes, or unprinted drawings.
-3. CLEAN OUTPUT: Never write drafts, self-corrections, or "let's change the riddle" anywhere in the JSON! Every puzzle must be solved cleanly on the first try.
-4. For "word_length" stations, "answer_word" MUST be a single word (no spaces) between 3 and 9 letters long.
-5. For "emoji_count" stations, include the exact "emoji_row" inside the "puzzle" text too so the player can count it on the printed page, and keep the target emoji count between 1 and 9.
+STRICT LOGIC & QUALITY RULES:
+1. MATHEMATICAL & LOGICAL PROOF: In your internal thinking before generating JSON, solve every single riddle step-by-step and verify there is ONLY ONE unambiguous solution and zero contradictions.
+2. GENDER: Strictly use he/him for Male and she/her for Female as specified.
+3. ZERO-PREP & REALITY: Never mention imaginary locks, hidden notes, secret boxes, or unprinted drawings.
+4. CLEAN OUTPUT: Never write drafts, self-corrections, or "let's change the riddle" anywhere in the JSON.
+5. For "word_length" stations, "answer_word" MUST be a single word (no spaces) between 3 and 9 letters long.
+6. For "emoji_count" stations, include the exact "emoji_row" inside the "puzzle" text too, and keep the target emoji count between 1 and 9.
 
 Return ONLY valid JSON:
 {
@@ -149,7 +198,7 @@ Return ONLY valid JSON:
       "answer_word": "Single solved word (if word_length, otherwise empty string)",
       "emoji_row": "The exact emoji string from the puzzle (if emoji_count, otherwise empty string)",
       "target_emoji": "The single emoji to count (if emoji_count, otherwise empty string)",
-      "short_explanation": "One clean sentence explaining the answer (no drafts!)"
+      "short_explanation": "One clean sentence proving why the answer is correct"
     }
   ],
   "final_puzzle": {
@@ -192,12 +241,13 @@ ${stationPlanText}
 שיבוץ מחייב לדפי העבודה:
 ${worksheetPlanText}
 
-כללי ברזל מחייבים:
-1. מגדר מדויק: פנה לכל משתתף/ת בדיוק בלשון זכר או נקבה שצוינה ליד שמו!
-2. מציאות פיזית אמיתית בלבד: לעולם אל תמציא מפתחות, תיבות, פתקים מוחבאים או "ציורים שלפניך" שלא מודפסים בדף.
-3. פלט נקי ללא טיוטות: לעולם אל תכתוב התלבטויות, תיקונים או "נשנה את החידה" בתוך השדות!
-4. בתחנות מסוג "word_length": השדה "answer_word" חייב להיות **מילה בודדת אחת** (ללא רווחים!) באורך 3 עד 9 אותיות. בטקסט החידה בקש מהשחקן לגלות את המילה ולספור כמה אותיות יש בה.
-5. בתחנות מסוג "emoji_count": שלב את אותה "emoji_row" ממש בתוך טקסט החידה ("puzzle") כדי שהילד יוכל לספור על הדף, וודא שהאימוג'י המבוקש מופיע 1 עד 9 פעמים.
+כללי ברזל לאמינות ולוגיקה:
+1. בדיקה לוגית מלאה לפני כתיבה: בחשיבה הפנימית שלך לפני יצירת ה-JSON, פתור כל חידה צעד אחר צעד וודא שיש לה פתרון יחיד, חד-משמעי וללא שום סתירה.
+2. מגדר מדויק: פנה לכל משתתף/ת בדיוק בלשון זכר או נקבה שצוינה ליד שמו!
+3. מציאות פיזית אמיתית בלבד: לעולם אל תמציא מפתחות, תיבות, פתקים מוחבאים או "ציורים שלפניך" שלא מודפסים בדף.
+4. פלט נקי ללא טיוטות: לעולם אל תכתוב התלבטויות, תיקונים או "נשנה את החידה" בתוך השדות!
+5. בתחנות מסוג "word_length": השדה "answer_word" חייב להיות **מילה בודדת אחת** (ללא רווחים!) באורך 3 עד 9 אותיות. בטקסט החידה בקש מהשחקן לגלות את המילה ולספור כמה אותיות יש בה.
+6. בתחנות מסוג "emoji_count": שלב את אותה "emoji_row" ממש בתוך טקסט החידה ("puzzle") כדי שהילד יוכל לספור על הדף, וודא שהאימוג'י המבוקש מופיע 1 עד 9 פעמים.
 
 החזר JSON תקין בלבד במבנה הבא:
 {
@@ -217,7 +267,7 @@ ${worksheetPlanText}
       "answer_word": "מילת התשובה הבודדת (אם word_length, אחרת מחרוזת ריקה)",
       "emoji_row": "שורת האימוג'ים המדויקת מהחידה (אם emoji_count, אחרת מחרוזת ריקה)",
       "target_emoji": "האימוג'י הבודד שצריך לספור (אם emoji_count, אחרת מחרוזת ריקה)",
-      "short_explanation": "משפט הסבר קצר ונקי אחד בלבד למנחה (ללא טיוטות!)"
+      "short_explanation": "משפט הסבר קצר ונקי אחד בלבד שמוכיח את התשובה (ללא טיוטות!)"
     }
   ],
   "final_puzzle": {
@@ -241,32 +291,7 @@ ${worksheetPlanText}
 }
 `;
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.45,
-            thinkingConfig: {
-              thinkingBudget: 512,
-            },
-          },
-        }),
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error('Gemini API Error:', data);
-      return NextResponse.json({ error: 'שגיאה מול שרת ה-AI, נסו שוב בעוד רגע' }, { status: 500 });
-    }
-
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const rawText = await generateWithBestModel(prompt, apiKey);
     const cleanedText = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
     const parsed = JSON.parse(cleanedText);
 
