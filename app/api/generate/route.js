@@ -1,5 +1,26 @@
 import { NextResponse } from 'next/server';
 
+function getAgeLevelInstruction(age, isEn) {
+  if (age <= 6) {
+    return isEn
+      ? 'Preschool (ages 3-6): Count specific emojis printed directly in a row in the puzzle (e.g., 🍩 🕯️ 🍩 🪁 🍩), or count real everyday objects in the room.'
+      : 'גיל הרך (3-6): משימת ספירת אימוג׳ים שמודפסים ממש בשורה בתוך החידה (למשל: 🍩 🕯️ 🍩 🪁 🍩 🍩) או ספירת חפצים אמיתיים בחדר.';
+  }
+  if (age <= 12) {
+    return isEn
+      ? 'Elementary (ages 7-12): Unscramble a scrambled Hanukkah word, solve a rhyming riddle, or answer fun Hanukkah trivia (and count the letters in the answer word).'
+      : 'ילדי יסודי (7-12): סידור אותיות מבולבלות של מושג חנוכה, חידת חרוזים על החג, או שאלת טריוויה מעניינת (וספירת האותיות במילת התשובה).';
+  }
+  if (age <= 17) {
+    return isEn
+      ? 'Teens (ages 13-17): Reversed-letter cipher, multi-step riddle, or clever logic puzzle.'
+      : 'נוער (13-17): פענוח כתב סתרים (אותיות הפוכות), חידת חרוזים מתוחכמת או חידת היגיון רב-שלבית.';
+  }
+  return isEn
+    ? 'Adults (18+): A genuinely clever, adult-level brainteaser! E.g., a 3-clue logic deduction puzzle ("Who lit which candle?"), a witty historical riddle about the Maccabees, or a multi-step word puzzle. NEVER give adults trivial arithmetic (like 37+37) or kids’ odd-one-out puzzles!'
+    : 'מבוגרים (18+): חידה מאתגרת, שנונה וחכמה באמת ברמת מבוגרים! למשל: חידת אלימינציה קצרה ("מי הדליק איזה נר ובאיזה יום?"), חידה היסטורית מתוחכמת על החשמונאים, או חידת היגיון רב-שלבית. אסור בתכלית האיסור לתת למבוגר תרגיל חיבור פשוט (כמו 37+37) או חידת "יוצא דופן" של ילדים!';
+}
+
 export async function POST(request) {
   try {
     const { familyName, members, activityType, style, language = 'he' } = await request.json();
@@ -26,6 +47,31 @@ export async function POST(request) {
       )
       .join(', ');
 
+    // שיבוץ מדויק של כל תחנה למשתתף ספציפי לפי גילו האמיתי
+    const stationAssignments = [0, 1, 2, 3].map((i) => members[i % members.length]);
+    const stationPlanText = stationAssignments
+      .map((m, idx) => {
+        const genderLabel = isEn
+          ? m.gender === 'female'
+            ? 'Female'
+            : 'Male'
+          : m.gender === 'female'
+          ? 'נקבה, בת'
+          : 'זכר, בן';
+        return isEn
+          ? `- Station ${idx + 1}: Leader MUST be ${m.name} (${genderLabel}, age ${m.age}). Required difficulty: ${getAgeLevelInstruction(m.age, true)}`
+          : `- תחנה ${idx + 1}: המוביל/ה חייב/ת להיות ${m.name} (${genderLabel} ${m.age}). רמת קושי מחייבת: ${getAgeLevelInstruction(m.age, false)}`;
+      })
+      .join('\n');
+
+    const worksheetPlanText = members
+      .map((m) =>
+        isEn
+          ? `- Worksheet for ${m.name} (age ${m.age}): ${getAgeLevelInstruction(m.age, true)}`
+          : `- דף עבודה עבור ${m.name} (גיל ${m.age}): ${getAgeLevelInstruction(m.age, false)}`
+      )
+      .join('\n');
+
     const prompt = isEn
       ? `
 Create a personalized Hanukkah tabletop puzzle game / worksheets in clear, engaging English.
@@ -40,17 +86,21 @@ Type: ${
             : 'BOTH a 4-Station Puzzle Challenge + final code check AND 1 personal worksheet per member.'
         }
 
-STRICT REAL-WORLD & LOGIC RULES:
+MANDATORY STATION ASSIGNMENTS (Match each station strictly to the assigned member's age and gender):
+${stationPlanText}
+
+MANDATORY WORKSHEET ASSIGNMENTS:
+${worksheetPlanText}
+
+STRICT RULES:
 1. GENDER: Strictly use he/him for Male and she/her for Female as specified.
 2. 100% PHYSICALLY REAL (NO IMAGINARY OBJECTS OR LOCKS):
-   - The players are sitting at home with ONLY this printed sheet and real everyday household items.
-   - NEVER mention imaginary keys, hidden notes, secret chests, physical padlocks, or drawings that are not printed on the page.
-   - Every puzzle must be solved using ONLY: (a) text/emojis printed right inside the puzzle, OR (b) real things in a normal home (e.g., counting chairs at the table, finding a blue sock, counting candles on their Hanukkah menorah).
+   - Players have ONLY this printed sheet and normal household items.
+   - NEVER mention imaginary keys, hidden notes, secret chests, physical padlocks, or unprinted drawings.
+   - Make sure the station title matches the actual puzzle content!
 3. SINGLE-DIGIT OUTPUT PER STATION (1 to 9):
-   - Each of the 4 stations MUST result in ONE exact single digit between 1 and 9 (e.g., exact count of emojis printed in the text, exact letter count of a specific answer word, or simple arithmetic).
-   - For "odd one out" puzzles, ensure ONLY ONE word is clearly unrelated, and ask for its exact letter count as the digit.
-4. AGE FIT: Ages 3-6 (counting printed emojis / finding real colored items in the room), Ages 7-12 (word scrambles, odd-one-out, Hanukkah trivia), Ages 13+ (logic riddles, reversed-letter ciphers, multi-clue deduction).
-5. Verify all math and letter counts so host_key is 100% accurate.
+   - Every station MUST end with ONE exact single digit between 1 and 9 (e.g., exact count of printed emojis, or exact letter count of the solved riddle's answer word).
+4. Verify all math and letter counts so host_key is 100% accurate.
 
 Return ONLY valid JSON:
 {
@@ -60,11 +110,11 @@ Return ONLY valid JSON:
   "stations": [
     {
       "number": 1,
-      "title": "Station title",
-      "lead_member": "Member name",
-      "age_note": "Age fit",
+      "title": "Station title matching the puzzle",
+      "lead_member": "Assigned member name",
+      "age_note": "Age X",
       "story_context": "1-sentence intro",
-      "puzzle": "Self-contained puzzle text yielding one clear single digit (1-9)",
+      "puzzle": "Self-contained age-appropriate puzzle text yielding one clear single digit (1-9)",
       "hint": "Short helpful hint"
     }
   ],
@@ -79,7 +129,7 @@ Return ONLY valid JSON:
       "age": 8,
       "title": "Worksheet title",
       "activity_type": "Activity type",
-      "instructions": "Clear instructions",
+      "instructions": "Clear age-appropriate instructions",
       "content_lines": ["Task/Question 1", "Task/Question 2", "Task/Question 3"]
     }
   ],
@@ -107,20 +157,20 @@ Return ONLY valid JSON:
             : 'גם אתגר 4 תחנות חידה + בדיקת קוד סופי וגם דף עבודה אישי אחד לכל משתתף.'
         }
 
-כללי ברזל מחייבים (אין לחרוג מהם!):
+שיבוץ מחייב לתחנות (התאם כל תחנה אך ורק לגיל ולמגדר של המשתתף המשובץ אליה!):
+${stationPlanText}
+
+שיבוץ מחייב לדפי העבודה:
+${worksheetPlanText}
+
+כללי ברזל מחייבים:
 1. מגדר מדויק: פנה לכל משתתף/ת בדיוק בלשון זכר או נקבה שצוינה ליד שמו!
-2. מציאות פיזית אמיתית בלבד (איסור מוחלט על חפצים דמיוניים!):
-   - המשפחה יושבת בבית עם הדף המודפס הזה בלבד ועם החפצים הרגילים שיש בכל בית.
-   - לעולם אל תמציא מפתחות ("המפתח נמצא במנורה"), תיבות אוצר, פתקים מוחבאים, מנעולים פיזיים או "ציורים שלפניך" שלא מודפסים בדף!
-   - כל חידה חייבת להיפתר אך ורק מתוך: (א) הטקסט או האימוג'ים שמודפסים ממש בתוך החידה עצמה, או (ב) חפצים/אנשים אמיתיים שנמצאים כרגע בבית (למשל: ספירת כיסאות סביב השולחן, הבאת כפית מהמטבח, או בדיקת צבע החולצה של אחד מבני הבית).
-3. תוצאה של ספרה בודדת אחת (1 עד 9) בכל תחנה:
-   - כל אחת מ-4 התחנות חייבת להסתיים בספרה מדויקת וחד-משמעית בין 1 ל-9 (למשל: מספר האימוג'ים המדויק שהדפסת בשורה, מספר האותיות במילת התשובה, או תרגיל חשבון פשוט).
-   - אל תשתמש בגימטריה שנותנת מספר דו-ספרתי!
-   - בחידת "יוצא דופן", ודא שרק מילה אחת בודדת אינה קשורה לחנוכה (למשל: סביבון, לביבה, חנוכייה, אבטיח), ובקש לספור כמה אותיות יש במילה היוצאת דופן.
-4. התאמת גיל:
-   - גילאי 3-6 (גן): ספירת אימוג'ים שמודפסים ממש בשורה (למשל: 🍩 🕯️ 🍩 🪁 🍩 🍩) או ספירת חפצים אמיתיים בחדר.
-   - גילאי 7-12 (יסודי): מילה מבולבלת, יוצא דופן, חידת חרוזים או טריוויה על חנוכה.
-   - גילאי 13+ (נוער ומבוגרים): חידת היגיון, כתב סתרים (אותיות הפוכות) או חישוב חכם.
+2. התאמת כותרת לתוכן: כותרת התחנה חייבת לתאר את החידה האמיתית שבתוכה (אל תכתוב "אימוג'י" בכותרת אם אין אימוג'ים בחידה).
+3. מציאות פיזית אמיתית בלבד (איסור מוחלט על חפצים דמיוניים!):
+   - לעולם אל תמציא מפתחות, תיבות אוצר, פתקים מוחבאים, מנעולים פיזיים או "ציורים שלפניך" שלא מודפסים בדף.
+   - כל חידה חייבת להיפתר אך ורק מתוך הטקסט/האימוג'ים שמודפסים בתוך החידה עצמה, או חפצים אמיתיים שקיימים בבית.
+4. תוצאה של ספרה בודדת אחת (1 עד 9) בכל תחנה:
+   - כל אחת מ-4 התחנות חייבת להסתיים בספרה מדויקת בין 1 ל-9 (למשל: פתרון חידת ההיגיון למבוגר הוא מילה כלשהי, והספרה לקוד היא מספר האותיות באותה מילה!).
 5. בדוק מתמטית כל ספירה ותשובה כדי שדף הפתרונות (host_key) יהיה מדויק ב-100%.
 
 החזר JSON תקין בלבד במבנה הבא:
@@ -131,11 +181,11 @@ Return ONLY valid JSON:
   "stations": [
     {
       "number": 1,
-      "title": "שם התחנה",
-      "lead_member": "שם המוביל/ה",
-      "age_note": "התאמה לגיל",
+      "title": "שם התחנה (תואם לתוכן החידה)",
+      "lead_member": "שם המוביל/ה המשובץ/ת",
+      "age_note": "בן/בת X",
       "story_context": "משפט קישור קצר",
-      "puzzle": "טקסט החידה המלאה (מבוססת אך ורק על הטקסט/אימוג'ים בדף או חפצים אמיתיים בבית, ומניבה ספרה בודדת 1-9)",
+      "puzzle": "טקסט החידה המלאה המותאמת במדויק לגיל המוביל/ה, ומניבה ספרה בודדת 1-9",
       "hint": "רמז קצר"
     }
   ],
@@ -150,7 +200,7 @@ Return ONLY valid JSON:
       "age": 8,
       "title": "כותרת דף העבודה",
       "activity_type": "סוג הפעילות",
-      "instructions": "הוראות ביצוע",
+      "instructions": "הוראות ביצוע מותאמות לגיל",
       "content_lines": ["שאלה/משימה 1", "שאלה/משימה 2", "שאלה/משימה 3"]
     }
   ],
@@ -194,6 +244,20 @@ Return ONLY valid JSON:
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
     const cleanedText = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
     const parsedContent = JSON.parse(cleanedText);
+
+    // אבטחה כפולה: וידוא שהשם והגיל המדויק מופיעים בכל תחנה
+    if (Array.isArray(parsedContent.stations)) {
+      parsedContent.stations = parsedContent.stations.map((st, idx) => {
+        const assigned = stationAssignments[idx % stationAssignments.length];
+        return {
+          ...st,
+          lead_member: assigned.name,
+          age_note: isEn
+            ? `Age ${assigned.age}`
+            : `${assigned.gender === 'female' ? 'בת' : 'בן'} ${assigned.age}`,
+        };
+      });
+    }
 
     return NextResponse.json(parsedContent);
   } catch (error) {
