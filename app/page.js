@@ -35,6 +35,56 @@ const BOOKLET_LABELS = {
   },
 };
 
+function getAgeBadge(age) {
+  const num = Number(age);
+  if (!age || isNaN(num) || num <= 0) return null;
+  if (num <= 6) {
+    return { label: '🧸 גיל הרך', classes: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+  }
+  if (num <= 12) {
+    return { label: '🧩 יסודי', classes: 'bg-sky-100 text-sky-800 border-sky-200' };
+  }
+  return { label: '🧠 נוער ומבוגרים', classes: 'bg-purple-100 text-purple-800 border-purple-200' };
+}
+
+function MenorahIllustration() {
+  const branches = [-48, -36, -24, -12, 0, 12, 24, 36, 48];
+  return (
+    <svg viewBox="0 0 140 75" className="w-28 h-16 mx-auto drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]">
+      {/* בסיס ורגל */}
+      <rect x="52" y="66" width="36" height="5" rx="2.5" fill="#FBBF24" />
+      <rect x="67" y="24" width="6" height="44" rx="2" fill="#F59E0B" />
+      {/* קנים */}
+      {branches.map((offset, idx) => {
+        const isShamash = offset === 0;
+        const x = 70 + offset;
+        const topY = isShamash ? 18 : 26;
+        return (
+          <g key={idx}>
+            {!isShamash && (
+              <path
+                d={`M 70 52 Q ${70 + offset * 0.5} 52 ${x} ${topY + 8} L ${x} ${topY}`}
+                fill="none"
+                stroke="#FBBF24"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+            )}
+            {/* בית נר */}
+            <rect x={x - 3} y={topY - 2} width="6" height="4" rx="1" fill="#FDE68A" />
+            {/* להבה מרצדת */}
+            <path
+              d={`M ${x} ${topY - 12} C ${x + 4} ${topY - 7}, ${x + 3} ${topY - 3}, ${x} ${topY - 3} C ${x - 3} ${topY - 3}, ${x - 4} ${topY - 7}, ${x} ${topY - 12} Z`}
+              fill="#FEF08A"
+              className={idx % 2 === 0 ? 'candle-flame' : 'candle-flame-delay'}
+            />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 export default function Home() {
   const [familyName, setFamilyName] = useState('');
   const [members, setMembers] = useState([
@@ -104,31 +154,47 @@ export default function Home() {
   const isResultEnglish = result?.lang === 'en';
 
   return (
-    <main className="min-h-screen pb-16">
+    <main className="min-h-screen bg-gradient-to-b from-slate-100 via-amber-50/30 to-slate-100 pb-20">
+      {/* --- דף הבית והטופס --- */}
       <div className="no-print">
-        <section className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-blue-900 to-amber-900 text-white py-16 px-4">
+        {/* Hero Section חגיגי עם חשיפה ברורה של תמונת הרקע */}
+        <section className="relative overflow-hidden bg-indigo-950 text-white pt-12 pb-24 px-4">
           <div
-            className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity"
+            className="absolute inset-0 bg-cover bg-center opacity-55 scale-105"
             style={{ backgroundImage: "url('/images/hanukkah-hero.jpg')" }}
           />
+          {/* שכבת הצללה עדינה לקריאות מקסימלית של הטקסט */}
+          <div className="absolute inset-0 bg-gradient-to-b from-indigo-950/80 via-indigo-950/65 to-indigo-950/95" />
+
           <div className="relative max-w-3xl mx-auto text-center space-y-4">
-            <span className="inline-block bg-amber-400/20 border border-amber-300/40 text-amber-200 text-sm font-medium px-4 py-1 rounded-full">
-              חג אורים שמח 🕎 מותאם אישית למשפחה שלכם
-            </span>
-            <h1 className="text-4xl md:text-5xl font-black tracking-tight">
-              חדר בריחה ודפי עבודה לחנוכה בכיכוב בני הבית
+            <MenorahIllustration />
+
+            <div className="inline-flex items-center gap-2 bg-amber-400/20 backdrop-blur-sm border border-amber-300/40 text-amber-200 text-sm font-medium px-4 py-1.5 rounded-full shadow-sm">
+              <span>✨ חג אורים שמח</span>
+              <span>•</span>
+              <span>מותאם אישית למשפחה שלכם</span>
+            </div>
+
+            <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-tight drop-shadow">
+              חדר בריחה ודפי עבודה לחנוכה{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-l from-amber-300 via-yellow-200 to-amber-400">
+                בכיכוב בני הבית
+              </span>
             </h1>
-            <p className="text-lg text-blue-100 max-w-xl mx-auto">
+
+            <p className="text-lg text-indigo-100 max-w-xl mx-auto leading-relaxed">
               הזינו את שמות וגילאי המשפחה, וקבלו תוך שניות חוברת פעילות וחידות מותאמות לכל גיל – בעברית או באנגלית, מוכנה להדפסה מידית.
             </p>
           </div>
         </section>
 
-        <section className="max-w-2xl mx-auto -mt-8 px-4 relative z-10">
+        {/* כרטיס הטופס המרכזי */}
+        <section className="max-w-2xl mx-auto -mt-14 px-4 relative z-10">
           <form
             onSubmit={handleSubmit}
-            className="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 md:p-8 space-y-6"
+            className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl shadow-indigo-950/15 border border-amber-200/80 p-6 md:p-9 space-y-7"
           >
+            {/* בחירת שפת החוברת */}
             <div>
               <label className="block text-sm font-bold text-slate-700 mb-2">
                 שפת החוברת (Output Language)
@@ -137,30 +203,34 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setLanguage('he')}
-                  className={`py-2.5 px-4 rounded-xl font-bold border transition ${
+                  className={`flex items-center justify-center gap-2.5 py-3 px-4 rounded-2xl font-bold border-2 transition-all ${
                     language === 'he'
-                      ? 'bg-indigo-900 text-white border-indigo-900 shadow-sm'
-                      : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+                      ? 'bg-indigo-950 text-white border-indigo-950 shadow-md scale-[1.01]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-white'
                   }`}
                 >
-                  🇮🇱 עברית
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-blue-600 text-white font-black">אב</span>
+                  <span>עברית</span>
                 </button>
+
                 <button
                   type="button"
                   onClick={() => setLanguage('en')}
-                  className={`py-2.5 px-4 rounded-xl font-bold border transition ${
+                  className={`flex items-center justify-center gap-2.5 py-3 px-4 rounded-2xl font-bold border-2 transition-all ${
                     language === 'en'
-                      ? 'bg-indigo-900 text-white border-indigo-900 shadow-sm'
-                      : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+                      ? 'bg-indigo-950 text-white border-indigo-950 shadow-md scale-[1.01]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-white'
                   }`}
                 >
-                  🇺🇸 English
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-black">EN</span>
+                  <span>English</span>
                 </button>
               </div>
             </div>
 
+            {/* שם משפחה */}
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">
                 שם המשפחה (אופציונלי)
               </label>
               <input
@@ -168,95 +238,173 @@ export default function Home() {
                 placeholder={language === 'en' ? 'e.g., The Cohen Family' : 'למשל: משפחת כהן'}
                 value={familyName}
                 onChange={(e) => setFamilyName(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full rounded-2xl border border-slate-300 bg-slate-50/70 px-4 py-3 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
               />
             </div>
 
+            {/* רשימת בני הבית עם תגיות גיל חיות */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="text-sm font-bold text-slate-700">בני הבית המשתתפים</label>
                 <span className="text-xs text-slate-500">
-                  {language === 'en' ? 'מומלץ לכתוב שמות באנגלית' : 'החידות יותאמו לכל גיל'}
+                  {language === 'en' ? 'מומלץ לכתוב שמות באנגלית' : 'רמת הקושי מותאמת אוטומטית לגיל'}
                 </span>
               </div>
 
               <div className="space-y-3">
-                {members.map((member, index) => (
-                  <div key={index} className="flex gap-2 items-center">
-                    <input
-                      type="text"
-                      placeholder={
-                        language === 'en'
-                          ? `Participant ${index + 1} (e.g., Noam)`
-                          : `שם משתתף ${index + 1}`
-                      }
-                      value={member.name}
-                      onChange={(e) => updateMember(index, 'name', e.target.value)}
-                      className="flex-1 rounded-xl border border-slate-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                    />
-                    <input
-                      type="number"
-                      min="1"
-                      max="120"
-                      placeholder="גיל"
-                      value={member.age}
-                      onChange={(e) => updateMember(index, 'age', e.target.value)}
-                      className="w-24 rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                    />
-                    {members.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeMember(index)}
-                        className="text-slate-400 hover:text-red-500 px-2 py-1 text-lg font-bold"
-                        title="הסר משתתף"
-                      >
-                        ✕
-                      </button>
-                    )}
-                  </div>
-                ))}
+                {members.map((member, index) => {
+                  const ageBadge = getAgeBadge(member.age);
+                  return (
+                    <div
+                      key={index}
+                      className="flex flex-wrap sm:flex-nowrap gap-2 items-center bg-slate-50/80 p-2 rounded-2xl border border-slate-200/80"
+                    >
+                      <input
+                        type="text"
+                        placeholder={
+                          language === 'en'
+                            ? `Participant ${index + 1} (e.g., Noam)`
+                            : `שם משתתף ${index + 1}`
+                        }
+                        value={member.name}
+                        onChange={(e) => updateMember(index, 'name', e.target.value)}
+                        className="flex-1 min-w-[140px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                      <input
+                        type="number"
+                        min="1"
+                        max="120"
+                        placeholder="גיל"
+                        value={member.age}
+                        onChange={(e) => updateMember(index, 'age', e.target.value)}
+                        className="w-20 rounded-xl border border-slate-300 bg-white px-3 py-2 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                      {ageBadge && (
+                        <span
+                          className={`text-xs font-bold px-2.5 py-1.5 rounded-xl border whitespace-nowrap ${ageBadge.classes}`}
+                        >
+                          {ageBadge.label}
+                        </span>
+                      )}
+                      {members.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeMember(index)}
+                          className="text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg px-2 py-1 text-base font-bold transition"
+                          title="הסר משתתף"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
 
               {members.length < 10 && (
                 <button
                   type="button"
                   onClick={addMember}
-                  className="mt-3 text-sm font-bold text-blue-700 hover:text-blue-900"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-indigo-800 hover:text-indigo-950 bg-indigo-50 hover:bg-indigo-100 px-3.5 py-1.5 rounded-xl transition"
                 >
-                  + הוסף משתתף נוסף
+                  <span>+</span>
+                  <span>הוסף משתתף נוסף</span>
                 </button>
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1">מה יוצרים?</label>
-                <select
-                  value={activityType}
-                  onChange={(e) => setActivityType(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                >
-                  <option value="both">החבילה המלאה (חדר בריחה + דפי עבודה)</option>
-                  <option value="escape_room">חדר בריחה ביתי בלבד</option>
-                  <option value="worksheets">דפי עבודה אישיים בלבד</option>
-                </select>
+            {/* כרטיסיות בחירה לסוג הפעילות */}
+            <div>
+              <label className="block text-sm font-bold text-slate-700 mb-2">
+                מה תרצו ליצור?
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  {
+                    id: 'both',
+                    icon: '🎁',
+                    title: 'החבילה המלאה',
+                    desc: 'חדר בריחה + דפי עבודה',
+                  },
+                  {
+                    id: 'escape_room',
+                    icon: '🔐',
+                    title: 'חדר בריחה',
+                    desc: '4-5 תחנות וקוד סופי',
+                  },
+                  {
+                    id: 'worksheets',
+                    icon: '✏️',
+                    title: 'דפי עבודה',
+                    desc: 'דף אישי לכל משתתף',
+                  },
+                ].map((item) => {
+                  const selected = activityType === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActivityType(item.id)}
+                      className={`text-right p-3.5 rounded-2xl border-2 transition-all ${
+                        selected
+                          ? 'bg-amber-50/90 border-amber-500 shadow-sm'
+                          : 'bg-white border-slate-200 hover:border-amber-300'
+                      }`}
+                    >
+                      <div className="text-2xl mb-1">{item.icon}</div>
+                      <div className="font-black text-sm text-slate-900">{item.title}</div>
+                      <div className="text-xs text-slate-500 mt-0.5">{item.desc}</div>
+                    </button>
+                  );
+                })}
               </div>
+            </div>
 
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1">אווירה וסגנון</label>
-                <select
-                  value={style}
-                  onChange={(e) => setStyle(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                >
-                  <option value="funny">קליל, מצחיק ומשפחתי</option>
-                  <option value="adventure">הרפתקה ומסתורין</option>
-                </select>
+            {/* כרטיסיות בחירה לאווירה וסגנון */}
+            <div>
+              <label className="block text-sm font-bold text-slate-700 mb-2">
+                אווירה וסגנון הסיפור
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  {
+                    id: 'funny',
+                    icon: '😂',
+                    title: 'קליל ומצחיק',
+                    desc: 'הומור משפחתי וסופגניות',
+                  },
+                  {
+                    id: 'adventure',
+                    icon: '🧭',
+                    title: 'הרפתקה ומסתורין',
+                    desc: 'תעלומה בלשית מותחת',
+                  },
+                ].map((item) => {
+                  const selected = style === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setStyle(item.id)}
+                      className={`text-right p-3.5 rounded-2xl border-2 transition-all ${
+                        selected
+                          ? 'bg-indigo-50/80 border-indigo-700 shadow-sm'
+                          : 'bg-white border-slate-200 hover:border-indigo-300'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl">{item.icon}</span>
+                        <span className="font-black text-sm text-slate-900">{item.title}</span>
+                      </div>
+                      <div className="text-xs text-slate-500 mt-1">{item.desc}</div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm font-medium">
                 {error}
               </div>
             )}
@@ -264,25 +412,58 @@ export default function Home() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 text-slate-950 font-black text-lg py-3.5 rounded-xl shadow-md transition"
+              className="w-full bg-gradient-to-l from-amber-500 via-amber-400 to-yellow-400 hover:from-amber-600 hover:to-amber-500 disabled:from-slate-300 disabled:to-slate-300 text-slate-950 font-black text-lg py-4 rounded-2xl shadow-lg shadow-amber-500/25 transition-all transform active:scale-[0.99] cursor-pointer"
             >
               {loading
-                ? 'מדליק את הנרות ויוצר את החוברת... ⏳'
+                ? 'מדליק את הנרות וכותב את החידות... ⏳'
                 : language === 'en'
                 ? 'צור חוברת חנוכה באנגלית ✨'
                 : 'צור לנו פעילות חנוכה אישית ✨'}
             </button>
           </form>
+
+          {/* רצועת הסבר ויזואלית (מוצגת לפני יצירת החוברת) */}
+          {!result && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10 text-center">
+              <div className="bg-white/80 backdrop-blur-sm border border-slate-200/80 rounded-2xl p-5 shadow-sm">
+                <div className="text-3xl mb-2">👨‍👩‍👧‍👦</div>
+                <h3 className="font-black text-indigo-950 text-sm">1. מכניסים את המשפחה</h3>
+                <p className="text-xs text-slate-600 mt-1">
+                  כל משתתף מקבל תפקיד שמתאים בדיוק לגיל שלו – מהקטנים ועד המבוגרים.
+                </p>
+              </div>
+
+              <div className="bg-white/80 backdrop-blur-sm border border-slate-200/80 rounded-2xl p-5 shadow-sm">
+                <div className="text-3xl mb-2">🪄</div>
+                <h3 className="font-black text-indigo-950 text-sm">2. ה-AI תופר עלילה</h3>
+                <p className="text-xs text-slate-600 mt-1">
+                  השמות שלכם שזורים בתוך סיפור חנוכה, חידות צופן ומשימות מקוריות.
+                </p>
+              </div>
+
+              <div className="bg-white/80 backdrop-blur-sm border border-slate-200/80 rounded-2xl p-5 shadow-sm">
+                <div className="text-3xl mb-2">🖨️</div>
+                <h3 className="font-black text-indigo-950 text-sm">3. מדפיסים ומשחקים</h3>
+                <p className="text-xs text-slate-600 mt-1">
+                  חוברת מעוצבת מוכנה להדפסה בלחיצה אחת, כולל דף פתרונות נפרד למנחה.
+                </p>
+              </div>
+            </div>
+          )}
         </section>
       </div>
 
+      {/* --- אזור התוצר (מוכן להדפסה / שמירה כ-PDF) --- */}
       {result && (
         <section className="max-w-3xl mx-auto mt-10 px-4">
-          <div className="no-print flex justify-between items-center bg-blue-50 border border-blue-200 p-4 rounded-xl mb-6">
-            <span className="font-bold text-blue-900">החוברת שלכם מוכנה!</span>
+          <div className="no-print flex flex-wrap justify-between items-center gap-3 bg-indigo-950 text-white p-4 rounded-2xl shadow-lg mb-6">
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">🎉</span>
+              <span className="font-bold">החוברת המשפחתית שלכם מוכנה!</span>
+            </div>
             <button
               onClick={() => window.print()}
-              className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2 rounded-lg shadow"
+              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-5 py-2.5 rounded-xl shadow transition cursor-pointer"
             >
               🖨️ הדפס / שמור כ-PDF
             </button>
@@ -290,16 +471,17 @@ export default function Home() {
 
           <div
             dir={isResultEnglish ? 'ltr' : 'rtl'}
-            className={`bg-white border border-slate-200 rounded-2xl p-8 print:border-0 print:p-0 space-y-8 ${
+            className={`bg-white border-2 border-amber-300 rounded-3xl p-8 shadow-xl print:shadow-none print:border-0 print:p-0 space-y-8 ${
               isResultEnglish ? 'text-left' : 'text-right'
             }`}
           >
             <header className="text-center border-b-2 border-amber-400 pb-6 space-y-2">
+              <div className="text-2xl">🕎 ✨ 🕎</div>
               <h2 className="text-3xl font-black text-indigo-950">{result.title}</h2>
               {result.subtitle && <p className="text-lg text-slate-600">{result.subtitle}</p>}
             </header>
 
-            <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-5 print:bg-white print:border-slate-300">
+            <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-5 print:bg-white print:border-slate-300">
               <h3 className="font-bold text-lg text-amber-900 mb-2">{t.introTitle}</h3>
               <p className="leading-relaxed whitespace-pre-line">{result.intro_story}</p>
             </div>
@@ -312,7 +494,7 @@ export default function Home() {
                 {result.stations.map((station) => (
                   <div
                     key={station.number}
-                    className="avoid-break border border-slate-300 rounded-xl p-5 space-y-3"
+                    className="avoid-break border border-slate-300 rounded-2xl p-5 space-y-3"
                   >
                     <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2">
                       <h4 className="font-black text-lg text-indigo-900">
@@ -333,7 +515,7 @@ export default function Home() {
                 ))}
 
                 {result.final_puzzle && (
-                  <div className="avoid-break border-2 border-amber-500 rounded-xl p-5 bg-amber-50/40 print:bg-white space-y-2">
+                  <div className="avoid-break border-2 border-amber-500 rounded-2xl p-5 bg-amber-50/40 print:bg-white space-y-2">
                     <h4 className="font-black text-xl text-amber-900">
                       🏆 {result.final_puzzle.title}
                     </h4>
@@ -356,7 +538,7 @@ export default function Home() {
                 {result.worksheets.map((ws, idx) => (
                   <div
                     key={idx}
-                    className="avoid-break border border-slate-300 rounded-xl p-5 space-y-3"
+                    className="avoid-break border border-slate-300 rounded-2xl p-5 space-y-3"
                   >
                     <div className="flex justify-between items-center border-b pb-2">
                       <h4 className="font-black text-lg">
@@ -380,7 +562,7 @@ export default function Home() {
             )}
 
             {result.host_key && (
-              <div className="page-break border-2 border-dashed border-slate-400 rounded-xl p-6 space-y-4">
+              <div className="page-break border-2 border-dashed border-slate-400 rounded-2xl p-6 space-y-4">
                 <h3 className="text-xl font-black text-slate-900">{t.hostKeyTitle}</h3>
 
                 {result.host_key.station_answers?.length > 0 && (
