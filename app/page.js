@@ -27,7 +27,7 @@ const BOOKLET_LABELS = {
     stationOf: 'מתוך',
     needHint: '💡 צריכים רמז?',
     hideHint: 'הסתר רמז',
-    enterAnswerPlaceholder: 'הקלידו את הספרה...',
+    enterAnswerPlaceholder: 'הקלידו תשובה (מילה או ספרה)...',
     checkAnswer: 'בדוק תשובה ✓',
     wrongAnswer: 'כמעט! נסו שוב או לחצו על הרמז 😉',
     revealAnswer: 'נתקעתם? הצץ בפתרון (למנחה)',
@@ -67,7 +67,7 @@ const BOOKLET_LABELS = {
     stationOf: 'of',
     needHint: '💡 Need a Hint?',
     hideHint: 'Hide Hint',
-    enterAnswerPlaceholder: 'Type the digit...',
+    enterAnswerPlaceholder: 'Type your answer (word or digit)...'
     checkAnswer: 'Check Answer ✓',
     wrongAnswer: 'Not quite! Try again or check the hint 😉',
     revealAnswer: 'Stuck? Reveal Answer (Host)',
@@ -479,8 +479,16 @@ export default function Home() {
 
     if (!cleanedInput) return;
 
-    if (cleanedInput === expected) {
-      setStationSolved(true);
+const wordMatch = String(expectedObj.explanation || '').match(
+   /(?:Answer word|מילת התשובה היא)\s+"([^"]+)"/
+ );
+ const expectedWord = wordMatch ? wordMatch[1].trim() : '';
+ const normalizedInput = cleanedInput.replace(/['".,!?]/g, '').toLowerCase();
+ const isCorrect =
+   cleanedInput === expected ||
+   (expectedWord && normalizedInput === expectedWord.toLowerCase());
+
+ if (isCorrect) {      setStationSolved(true);
       setFeedbackError('');
       setCollectedDigits((prev) => ({
         ...prev,
@@ -1088,7 +1096,6 @@ export default function Home() {
                           <div className="flex flex-col sm:flex-row gap-3">
                             <input
                               type="text"
-                              inputMode="numeric"
                               value={answerInput}
                               onChange={(e) => {
                                 setAnswerInput(e.target.value);
