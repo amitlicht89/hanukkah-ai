@@ -418,8 +418,10 @@ ${worksheetPlanText}
     };
 
     return NextResponse.json(finalResponse);
-  } catch (error) {
+ } catch (error) {
     console.error('Server Error:', error);
-    return NextResponse.json({ error: 'אירעה שגיאה בעיבוד החוברת, נסו ללחוץ שוב' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'המון משפחות יוצרות פעילות ברגע זה! המתינו 10 שניות ולחצו שוב על הכפתור 🕎' },
+      { status: 503 }
+    );
   }
-}
