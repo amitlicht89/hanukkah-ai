@@ -104,15 +104,26 @@ function countEmojiOccurrences(row, target) {
 }
 
 async function generateWithBestModel(prompt, apiKey) {
+  // מכסות נפרדות לכל מודל: Flash מהיר וחסכוני כראשי, Pro ו-Flash-Lite כגיבוי אוטומטי בעומס
   const models = [
-    { name: 'gemini-2.5-pro', thinkingBudget: 2048 },
     { name: 'gemini-2.5-flash', thinkingBudget: 1024 },
+    { name: 'gemini-2.5-pro', thinkingBudget: 1024 },
+    { name: 'gemini-2.5-flash-lite', thinkingBudget: 0 },
   ];
 
   let lastError = null;
 
   for (const model of models) {
     try {
+      const generationConfig = {
+        responseMimeType: 'application/json',
+        temperature: 0.4,
+      };
+
+      if (model.thinkingBudget > 0) {
+        generationConfig.thinkingConfig = { thinkingBudget: model.thinkingBudget };
+      }
+
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model.name}:generateContent?key=${apiKey}`,
         {
@@ -120,13 +131,7 @@ async function generateWithBestModel(prompt, apiKey) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: 0.4,
-              thinkingConfig: {
-                thinkingBudget: model.thinkingBudget,
-              },
-            },
+            generationConfig,
           }),
         }
       );
@@ -138,16 +143,20 @@ async function generateWithBestModel(prompt, apiKey) {
       }
 
       lastError = data;
-      console.warn(`Model ${model.name} unavailable or rate-limited, falling back...`, data?.error?.message);
+      console.warn(`Model ${model.name} busy (${response.status}), trying fallback...`, data?.error?.message);
+
+      // המתנה קצרה של שנייה אחת במקרה של עומס רגעי לפני המעבר למודל הבא
+      if (response.status === 429 || response.status === 503) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
     } catch (err) {
       lastError = err;
-      console.warn(`Network error on ${model.name}, falling back...`, err);
+      console.warn(`Network error on ${model.name}, trying fallback...`, err);
     }
   }
 
-  throw new Error(lastError?.error?.message || 'All Gemini models failed');
+  throw new Error(lastError?.error?.message || 'BUSY_OVERLOAD');
 }
-
 export async function POST(request) {
   try {
     const { familyName, members, activityType, style, language = 'he' } = await request.json();
